@@ -1,10 +1,29 @@
 [package]
 name = "feria"
 version = "0.1.0"
+description = "Jours fériés, jours ouvrés et calendriers d'entreprise multi-pays : moteur de règles déclaratif (dates fixes, Pâques, nièmes jours de semaine, reports) avec France, Allemagne, États-Unis, Royaume-Uni, Espagne, Italie et Belgique."
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-description = "placeholder"
-publish = false
+authors.workspace = true
+repository.workspace = true
+keywords = ["holidays", "business-days", "calendar", "easter", "workdays"]
+categories = ["date-and-time", "algorithms"]
+readme = "README.md"
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "std"] }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "feria_bench"
+harness = false
