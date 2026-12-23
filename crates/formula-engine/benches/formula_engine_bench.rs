@@ -9,7 +9,10 @@ fn bench_parse(c: &mut Criterion) {
     for (name, formula) in [
         ("simple", "=A1+B1*2"),
         ("sum_range", "=SUM(A1:A100)"),
-        ("nested", "=IF(AND(A1>0,B1<10),ROUND(SUM(A1:A10)/COUNT(A1:A10),2),VLOOKUP(A1,C1:D10,2,FALSE))"),
+        (
+            "nested",
+            "=IF(AND(A1>0,B1<10),ROUND(SUM(A1:A10)/COUNT(A1:A10),2),VLOOKUP(A1,C1:D10,2,FALSE))",
+        ),
         ("text", "=CONCAT(UPPER(LEFT(A1,3)),\"-\",TRIM(B1))"),
     ] {
         group.bench_function(name, |b| {
@@ -31,7 +34,10 @@ fn bench_evaluate(c: &mut Criterion) {
         ("sum_range", "=SUM(A1:A100)"),
         ("stats", "=AVERAGE(A1:B100)+STDEV(A1:A100)"),
         ("lookup", "=VLOOKUP(D1,A1:B100,2,FALSE)"),
-        ("text", "=TEXTJOIN(\"-\",TRUE,LEFT(\"abcdef\",2),RIGHT(\"abcdef\",2))"),
+        (
+            "text",
+            "=TEXTJOIN(\"-\",TRUE,LEFT(\"abcdef\",2),RIGHT(\"abcdef\",2))",
+        ),
     ];
     let mut group = c.benchmark_group("evaluate");
     for (name, formula) in formulas {

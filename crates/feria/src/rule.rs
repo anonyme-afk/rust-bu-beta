@@ -92,7 +92,8 @@ impl HolidayRule {
                     return None;
                 }
                 let first = Date::new(year, month, 1);
-                let offset = i64::from((weekday.iso_number() + 7 - first.weekday().iso_number()) % 7);
+                let offset =
+                    i64::from((weekday.iso_number() + 7 - first.weekday().iso_number()) % 7);
                 let day = 1 + offset + i64::from(nth - 1) * 7;
                 if day > i64::from(days_in_month(year, month)) {
                     None
@@ -214,7 +215,11 @@ mod tests {
         ];
         for (offset, m, d) in cases {
             let rule = HolidayRule::EasterOffset { days: offset };
-            assert_eq!(rule.date_in(2024), Some(Date::new(2024, m, d)), "offset {offset}");
+            assert_eq!(
+                rule.date_in(2024),
+                Some(Date::new(2024, m, d)),
+                "offset {offset}"
+            );
         }
     }
 
@@ -284,11 +289,20 @@ mod tests {
         assert_eq!(ObservedRule::None.apply(sat), sat);
         assert_eq!(ObservedRule::NextMonday.apply(sat), Date::new(2024, 6, 3));
         assert_eq!(ObservedRule::NextMonday.apply(sun), Date::new(2024, 6, 3));
-        assert_eq!(ObservedRule::PreviousFriday.apply(sat), Date::new(2024, 5, 31));
-        assert_eq!(ObservedRule::PreviousFriday.apply(sun), Date::new(2024, 5, 31));
+        assert_eq!(
+            ObservedRule::PreviousFriday.apply(sat),
+            Date::new(2024, 5, 31)
+        );
+        assert_eq!(
+            ObservedRule::PreviousFriday.apply(sun),
+            Date::new(2024, 5, 31)
+        );
         assert_eq!(ObservedRule::UsFederal.apply(sat), Date::new(2024, 5, 31));
         assert_eq!(ObservedRule::UsFederal.apply(sun), Date::new(2024, 6, 3));
         assert_eq!(ObservedRule::UsFederal.apply(wed), wed);
-        assert_eq!(ObservedRule::NextFreeWeekday.apply(sun), Date::new(2024, 6, 3));
+        assert_eq!(
+            ObservedRule::NextFreeWeekday.apply(sun),
+            Date::new(2024, 6, 3)
+        );
     }
 }

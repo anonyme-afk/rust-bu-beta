@@ -14,19 +14,8 @@ pub const EPOCH_JDN: i64 = 347_998;
 /// Noms des mois hébreux, indexés par `month - 1` (mois 12 et 13 dépendent
 /// de l'année).
 pub const MONTH_NAMES: [&str; 13] = [
-    "Nisan",
-    "Iyar",
-    "Sivan",
-    "Tammuz",
-    "Av",
-    "Elul",
-    "Tishri",
-    "Heshvan",
-    "Kislev",
-    "Tevet",
-    "Shevat",
-    "Adar",
-    "Adar II",
+    "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishri", "Heshvan", "Kislev", "Tevet",
+    "Shevat", "Adar", "Adar II",
 ];
 
 /// Nombre de mois écoulés depuis l'époque jusqu'au 1ᵉʳ Tishri de `year`
@@ -95,19 +84,19 @@ pub fn days_in_month(year: i32, month: u8) -> Option<u8> {
     let len = days_in_year(year);
     let leap = is_leap_year(year);
     match month {
-        1 => Some(30), // Nisan
-        2 => Some(29), // Iyar
-        3 => Some(30), // Sivan
-        4 => Some(29), // Tammuz
-        5 => Some(30), // Av
-        6 => Some(29), // Elul
-        7 => Some(30), // Tishri
+        1 => Some(30),                                  // Nisan
+        2 => Some(29),                                  // Iyar
+        3 => Some(30),                                  // Sivan
+        4 => Some(29),                                  // Tammuz
+        5 => Some(30),                                  // Av
+        6 => Some(29),                                  // Elul
+        7 => Some(30),                                  // Tishri
         8 => Some(if len % 10 == 5 { 30 } else { 29 }), // Heshvan
         9 => Some(if len % 10 == 3 { 29 } else { 30 }), // Kislev
-        10 => Some(29), // Tevet
-        11 => Some(30), // Shevat
-        12 => Some(if leap { 30 } else { 29 }), // Adar / Adar I
-        13 if leap => Some(29), // Adar II
+        10 => Some(29),                                 // Tevet
+        11 => Some(30),                                 // Shevat
+        12 => Some(if leap { 30 } else { 29 }),         // Adar / Adar I
+        13 if leap => Some(29),                         // Adar II
         _ => None,
     }
 }

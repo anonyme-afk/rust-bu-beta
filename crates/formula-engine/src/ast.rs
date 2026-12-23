@@ -410,7 +410,10 @@ impl Expr {
         match self {
             Self::Number(_) | Self::String(_) | Self::Bool(_) | Self::Error(_) => {}
             Self::Reference(r) => out.push(Dependency::Cell {
-                sheet: r.sheet.clone().or_else(|| current_sheet.map(str::to_string)),
+                sheet: r
+                    .sheet
+                    .clone()
+                    .or_else(|| current_sheet.map(str::to_string)),
                 col: r.cell.col,
                 row: r.cell.row,
             }),
@@ -445,9 +448,15 @@ mod tests {
     #[test]
     fn cellref_parsing() {
         let a1 = CellRef::parse("A1").unwrap();
-        assert_eq!((a1.col, a1.row, a1.abs_col, a1.abs_row), (1, 1, false, false));
+        assert_eq!(
+            (a1.col, a1.row, a1.abs_col, a1.abs_row),
+            (1, 1, false, false)
+        );
         let abs = CellRef::parse("$AB$12").unwrap();
-        assert_eq!((abs.col, abs.row, abs.abs_col, abs.abs_row), (28, 12, true, true));
+        assert_eq!(
+            (abs.col, abs.row, abs.abs_col, abs.abs_row),
+            (28, 12, true, true)
+        );
         assert_eq!(abs.to_a1(), "$AB$12");
         assert_eq!(CellRef::parse("XFD1048576").unwrap().col, 16_384);
         assert_eq!(CellRef::parse("A0"), None);

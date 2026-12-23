@@ -75,7 +75,11 @@ pub struct LexError {
 
 impl fmt::Display for LexError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "erreur lexicale à la position {} : {}", self.position, self.message)
+        write!(
+            f,
+            "erreur lexicale à la position {} : {}",
+            self.position, self.message
+        )
     }
 }
 
@@ -92,7 +96,11 @@ pub struct ParseError {
 
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "erreur de syntaxe à la position {} : {}", self.position, self.message)
+        write!(
+            f,
+            "erreur de syntaxe à la position {} : {}",
+            self.position, self.message
+        )
     }
 }
 

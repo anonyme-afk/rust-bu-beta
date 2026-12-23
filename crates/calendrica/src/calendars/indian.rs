@@ -5,9 +5,7 @@
 //! `y + 78` ; Chaitra commence le 21 mars si cette année grégorienne est
 //! bissextile, le 22 mars sinon.
 
-use crate::julian_day::{
-    gregorian_is_leap_year, gregorian_to_julian_day, julian_day_to_gregorian,
-};
+use crate::julian_day::{gregorian_is_leap_year, gregorian_to_julian_day, julian_day_to_gregorian};
 
 /// Jour julien du 1ᵉʳ Chaitra de l'an 1.
 pub const EPOCH_JDN: i64 = 1_749_995;

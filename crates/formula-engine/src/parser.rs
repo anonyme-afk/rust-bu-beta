@@ -223,7 +223,9 @@ impl Parser {
     }
 
     fn parse_primary(&mut self) -> Result<Expr, FormulaError> {
-        let token = self.next().ok_or_else(|| self.error("expression attendue"))?;
+        let token = self
+            .next()
+            .ok_or_else(|| self.error("expression attendue"))?;
         match token.kind {
             TokenKind::Number(n) => Ok(Expr::Number(n)),
             TokenKind::String(s) => Ok(Expr::String(s)),
@@ -419,12 +421,20 @@ mod tests {
     fn booleans_errors_strings() {
         assert_eq!(parse_formula("TRUE").unwrap(), Expr::Bool(true));
         assert_eq!(parse_formula("false").unwrap(), Expr::Bool(false));
-        assert_eq!(parse_formula("#DIV/0!").unwrap(), Expr::Error(crate::ExcelError::Div0));
+        assert_eq!(
+            parse_formula("#DIV/0!").unwrap(),
+            Expr::Error(crate::ExcelError::Div0)
+        );
         assert_eq!(
             parse_formula("\"a\"\"b\"").unwrap(),
             Expr::String("a\"b".into())
         );
-        assert_eq!(parse_formula("=IF(A1>0,\"oui\",\"non\")").unwrap().to_string(), "IF(A1>0,\"oui\",\"non\")");
+        assert_eq!(
+            parse_formula("=IF(A1>0,\"oui\",\"non\")")
+                .unwrap()
+                .to_string(),
+            "IF(A1>0,\"oui\",\"non\")"
+        );
     }
 
     #[test]

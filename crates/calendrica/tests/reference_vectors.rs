@@ -4,7 +4,9 @@
 //! (Rosh Hashanah, Pessah, Nowruz, Nouvel An copte/éthiopien), réforme
 //! grégorienne de 1582, calendrier républicain.
 
-use calendrica::calendars::{coptic, ethiopic, french_republican, hebrew, indian, islamic, persian};
+use calendrica::calendars::{
+    coptic, ethiopic, french_republican, hebrew, indian, islamic, persian,
+};
 use calendrica::julian_day::{
     gregorian_to_julian_day, julian_day_to_gregorian, julian_to_julian_day,
 };
@@ -29,8 +31,15 @@ fn gregorian_reference_dates() {
         ((9999, 12, 31), 5_373_484),
     ];
     for ((y, m, d), jdn) in cases {
-        assert_eq!(gregorian_to_julian_day(y, u32::from(m), u32::from(d)), jdn, "{y}-{m}-{d}");
-        assert_eq!(julian_day_to_gregorian(jdn), (y, u32::from(m), u32::from(d)));
+        assert_eq!(
+            gregorian_to_julian_day(y, u32::from(m), u32::from(d)),
+            jdn,
+            "{y}-{m}-{d}"
+        );
+        assert_eq!(
+            julian_day_to_gregorian(jdn),
+            (y, u32::from(m), u32::from(d))
+        );
         assert_eq!(greg(y, m, d).to_julian_day().unwrap(), jdn);
     }
 }
@@ -45,18 +54,30 @@ fn julian_reference_dates() {
     assert_eq!(julian_to_julian_day(2000, 1, 1), 2_451_558);
 
     let j = CalendarDate::new(Calendar::Julian, 1582, 10, 5).unwrap();
-    assert_eq!(j.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(1582, 10, 15));
+    assert_eq!(
+        j.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(1582, 10, 15)
+    );
 
     // En 2000, le décalage est de 13 jours : le 1er janvier julien est le
     // 14 janvier grégorien, donc le 1er janvier grégorien est le 19 décembre
     // 1999 julien.
     let j2000 = CalendarDate::new(Calendar::Julian, 2000, 1, 1).unwrap();
-    assert_eq!(j2000.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2000, 1, 14));
+    assert_eq!(
+        j2000.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2000, 1, 14)
+    );
     let g = greg(2000, 1, 1);
-    assert_eq!(g.to_calendar(Calendar::Julian).unwrap().date, Date::new(1999, 12, 19));
+    assert_eq!(
+        g.to_calendar(Calendar::Julian).unwrap().date,
+        Date::new(1999, 12, 19)
+    );
 
     let g1900 = greg(1900, 3, 1);
-    assert_eq!(g1900.to_calendar(Calendar::Julian).unwrap().date, Date::new(1900, 2, 17));
+    assert_eq!(
+        g1900.to_calendar(Calendar::Julian).unwrap().date,
+        Date::new(1900, 2, 17)
+    );
 }
 
 #[test]
@@ -79,8 +100,15 @@ fn iso_week_reference_dates() {
     for ((y, m, d), (iy, iw, id)) in cases {
         let g = greg(y, m, d);
         let iso = g.to_calendar(Calendar::IsoWeek).unwrap();
-        assert_eq!((iso.date.year, iso.date.month, iso.date.day), (iy, iw, id), "{y}-{m}-{d}");
-        assert_eq!(iso.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(y, m, d));
+        assert_eq!(
+            (iso.date.year, iso.date.month, iso.date.day),
+            (iy, iw, id),
+            "{y}-{m}-{d}"
+        );
+        assert_eq!(
+            iso.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(y, m, d)
+        );
     }
     assert_eq!(Calendar::IsoWeek.months_in_year(2020), 53);
     assert_eq!(Calendar::IsoWeek.months_in_year(2021), 52);
@@ -97,13 +125,22 @@ fn hebrew_reference_dates() {
     ];
     for ((hy, hm, hd), (gy, gm, gd)) in cases {
         let h = CalendarDate::new(Calendar::Hebrew, hy, hm, hd).unwrap();
-        assert_eq!(h.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::Hebrew).unwrap().date, Date::new(hy, hm, hd));
+        assert_eq!(
+            h.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd).to_calendar(Calendar::Hebrew).unwrap().date,
+            Date::new(hy, hm, hd)
+        );
     }
 
     // Pessah 5784 : 15 Nisan = 23 avril 2024.
     let pessah = CalendarDate::new(Calendar::Hebrew, 5784, 1, 15).unwrap();
-    assert_eq!(pessah.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2024, 4, 23));
+    assert_eq!(
+        pessah.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2024, 4, 23)
+    );
 
     // Année 5784 embolismique (13 mois) et de longueur 383 (déficiente).
     assert!(hebrew::is_leap_year(5784));
@@ -127,16 +164,31 @@ fn hebrew_reference_dates() {
 fn islamic_reference_dates() {
     // 1 Muharram 1446 = 7 juillet 2024 (calendrier tabulaire).
     let m = CalendarDate::new(Calendar::Islamic, 1446, 1, 1).unwrap();
-    assert_eq!(m.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2024, 7, 7));
-    assert_eq!(greg(2024, 7, 7).to_calendar(Calendar::Islamic).unwrap().date, Date::new(1446, 1, 1));
+    assert_eq!(
+        m.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2024, 7, 7)
+    );
+    assert_eq!(
+        greg(2024, 7, 7)
+            .to_calendar(Calendar::Islamic)
+            .unwrap()
+            .date,
+        Date::new(1446, 1, 1)
+    );
 
     // 1 Ramadan 1446 = 28 février 2025 (tabulaire).
     let ramadan = CalendarDate::new(Calendar::Islamic, 1446, 9, 1).unwrap();
-    assert_eq!(ramadan.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2025, 2, 28));
+    assert_eq!(
+        ramadan.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2025, 2, 28)
+    );
 
     // 1 Muharram 1447 = 26 juin 2025.
     let next = CalendarDate::new(Calendar::Islamic, 1447, 1, 1).unwrap();
-    assert_eq!(next.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2025, 6, 26));
+    assert_eq!(
+        next.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2025, 6, 26)
+    );
     assert_eq!(islamic::days_in_year(1446), 354);
     assert_eq!(islamic::days_in_year(1447), 355);
 
@@ -158,8 +210,17 @@ fn persian_reference_dates() {
     ];
     for ((py, pm, pd), (gy, gm, gd)) in cases {
         let p = CalendarDate::new(Calendar::Persian, py, pm, pd).unwrap();
-        assert_eq!(p.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::Persian).unwrap().date, Date::new(py, pm, pd));
+        assert_eq!(
+            p.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd)
+                .to_calendar(Calendar::Persian)
+                .unwrap()
+                .date,
+            Date::new(py, pm, pd)
+        );
     }
     assert!(persian::is_leap_year(1399));
     assert!(persian::is_leap_year(1403));
@@ -181,8 +242,14 @@ fn coptic_reference_dates() {
     ];
     for ((cy, cm, cd), (gy, gm, gd)) in cases {
         let c = CalendarDate::new(Calendar::Coptic, cy, cm, cd).unwrap();
-        assert_eq!(c.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::Coptic).unwrap().date, Date::new(cy, cm, cd));
+        assert_eq!(
+            c.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd).to_calendar(Calendar::Coptic).unwrap().date,
+            Date::new(cy, cm, cd)
+        );
     }
     assert!(coptic::is_leap_year(1739));
     assert!(!coptic::is_leap_year(1740));
@@ -200,8 +267,17 @@ fn ethiopic_reference_dates() {
     ];
     for ((ey, em, ed), (gy, gm, gd)) in cases {
         let e = CalendarDate::new(Calendar::Ethiopic, ey, em, ed).unwrap();
-        assert_eq!(e.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::Ethiopic).unwrap().date, Date::new(ey, em, ed));
+        assert_eq!(
+            e.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd)
+                .to_calendar(Calendar::Ethiopic)
+                .unwrap()
+                .date,
+            Date::new(ey, em, ed)
+        );
     }
     assert!(ethiopic::is_leap_year(2015));
     assert!(!ethiopic::is_leap_year(2016));
@@ -218,8 +294,17 @@ fn indian_national_reference_dates() {
     ];
     for ((sy, sm, sd), (gy, gm, gd)) in cases {
         let s = CalendarDate::new(Calendar::IndianNational, sy, sm, sd).unwrap();
-        assert_eq!(s.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::IndianNational).unwrap().date, Date::new(sy, sm, sd));
+        assert_eq!(
+            s.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd)
+                .to_calendar(Calendar::IndianNational)
+                .unwrap()
+                .date,
+            Date::new(sy, sm, sd)
+        );
     }
     assert!(indian::is_leap_year(1946)); // 2024 bissextile
     assert!(!indian::is_leap_year(1945)); // 2023 non bissextile
@@ -240,8 +325,17 @@ fn french_republican_reference_dates() {
     ];
     for ((ry, rm, rd), (gy, gm, gd)) in cases {
         let r = CalendarDate::new(Calendar::FrenchRepublican, ry, rm, rd).unwrap();
-        assert_eq!(r.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(gy, gm, gd));
-        assert_eq!(greg(gy, gm, gd).to_calendar(Calendar::FrenchRepublican).unwrap().date, Date::new(ry, rm, rd));
+        assert_eq!(
+            r.to_calendar(Calendar::Gregorian).unwrap().date,
+            Date::new(gy, gm, gd)
+        );
+        assert_eq!(
+            greg(gy, gm, gd)
+                .to_calendar(Calendar::FrenchRepublican)
+                .unwrap()
+                .date,
+            Date::new(ry, rm, rd)
+        );
     }
     // Années bissextiles historiques : III, VII, XI.
     assert!(french_republican::is_leap_year(3));
@@ -277,7 +371,10 @@ fn weekdays_and_arithmetic() {
     let h = CalendarDate::new(Calendar::Islamic, 1446, 1, 1).unwrap();
     let h2 = h.add_days(30).unwrap();
     assert_eq!(h2.calendar, Calendar::Islamic);
-    assert_eq!(h2.to_calendar(Calendar::Gregorian).unwrap().date, Date::new(2024, 8, 6));
+    assert_eq!(
+        h2.to_calendar(Calendar::Gregorian).unwrap().date,
+        Date::new(2024, 8, 6)
+    );
 }
 
 #[test]

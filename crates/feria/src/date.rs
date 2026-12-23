@@ -365,7 +365,10 @@ mod tests {
         assert_eq!(d.next_day(), Date::new(2025, 1, 1));
         assert_eq!(Date::new(2024, 3, 1).previous_day(), Date::new(2024, 2, 29));
         assert_eq!(Date::new(2024, 1, 1).add_days(365), Date::new(2024, 12, 31));
-        assert_eq!(Date::new(2024, 12, 31).days_since(Date::new(2024, 1, 1)), 365);
+        assert_eq!(
+            Date::new(2024, 12, 31).days_since(Date::new(2024, 1, 1)),
+            365
+        );
         assert_eq!(Date::new(2024, 3, 1).day_of_year(), 61);
         assert_eq!(Date::new(2023, 3, 1).day_of_year(), 60);
     }
@@ -379,7 +382,10 @@ mod tests {
         assert!(Date::from_ymd(2024, 4, 31).is_err());
         assert!(Date::from_ymd(1582, 12, 31).is_err());
         assert!(Date::from_ymd(4100, 1, 1).is_err());
-        assert_eq!(Date::from_ymd(2024, 13, 1), Err(DateError::InvalidMonth(13)));
+        assert_eq!(
+            Date::from_ymd(2024, 13, 1),
+            Err(DateError::InvalidMonth(13))
+        );
         assert_eq!(
             Date::from_ymd(2023, 2, 29),
             Err(DateError::InvalidDay {

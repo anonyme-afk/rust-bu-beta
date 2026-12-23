@@ -84,11 +84,7 @@ pub enum SheetError {
 impl fmt::Display for SheetError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Formula {
-                col,
-                row,
-                source,
-            } => write!(
+            Self::Formula { col, row, source } => write!(
                 f,
                 "formule invalide en {} : {source}",
                 CellPos::new(*col, *row)
@@ -218,11 +214,8 @@ impl Sheet {
     /// invalide (la cellule n'est pas modifiée).
     pub fn set_formula(&mut self, col: u32, row: u32, formula: &str) -> Result<(), SheetError> {
         let pos = Self::checked_pos(col, row);
-        let expr = parse_formula(formula).map_err(|source| SheetError::Formula {
-            col,
-            row,
-            source,
-        })?;
+        let expr =
+            parse_formula(formula).map_err(|source| SheetError::Formula { col, row, source })?;
         self.cells.insert(
             pos,
             Cell {
@@ -447,11 +440,17 @@ mod tests {
         s.recalculate().unwrap();
         assert_eq!(s.get_value(1, 3), Value::Number(30.0));
         assert_eq!(s.get_value(2, 3), Value::Number(60.0));
-        assert_eq!(s.cell(1, 3).unwrap().input, CellInput::Formula {
-            source: "=SUM(A1:A2)".into(),
-            expr: parse_formula("=SUM(A1:A2)").unwrap()
-        });
-        assert_eq!(s.formula_cells(), vec![CellPos::new(1, 3), CellPos::new(2, 3)]);
+        assert_eq!(
+            s.cell(1, 3).unwrap().input,
+            CellInput::Formula {
+                source: "=SUM(A1:A2)".into(),
+                expr: parse_formula("=SUM(A1:A2)").unwrap()
+            }
+        );
+        assert_eq!(
+            s.formula_cells(),
+            vec![CellPos::new(1, 3), CellPos::new(2, 3)]
+        );
         assert_eq!(CellPos::new(2, 3).to_string(), "B3");
     }
 

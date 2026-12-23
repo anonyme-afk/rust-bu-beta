@@ -198,11 +198,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError> {
                         "FALSE" => TokenKind::Bool(false),
                         _ => TokenKind::Ident(word.to_string()),
                     };
-                    tokens.push(Token {
-                        kind,
-                        start,
-                        end,
-                    });
+                    tokens.push(Token { kind, start, end });
                     i = end;
                 } else {
                     return Err(LexError {
@@ -343,7 +339,11 @@ mod tests {
     use super::*;
 
     fn kinds(input: &str) -> Vec<TokenKind> {
-        tokenize(input).unwrap().into_iter().map(|t| t.kind).collect()
+        tokenize(input)
+            .unwrap()
+            .into_iter()
+            .map(|t| t.kind)
+            .collect()
     }
 
     #[test]
@@ -377,10 +377,7 @@ mod tests {
                 TokenKind::Number(0.025),
             ]
         );
-        assert_eq!(
-            kinds("\"a\"\"b\""),
-            vec![TokenKind::String("a\"b".into())]
-        );
+        assert_eq!(kinds("\"a\"\"b\""), vec![TokenKind::String("a\"b".into())]);
     }
 
     #[test]

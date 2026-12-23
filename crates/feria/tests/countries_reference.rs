@@ -13,7 +13,12 @@ fn check(year: i32, calendar: &HolidayCalendar, expected: &[(i32, u8, u8, &str)]
         .iter()
         .map(|&(y, m, d, n)| (y, m, d, n.to_string()))
         .collect();
-    assert_eq!(actual, expected, "fériés {year} pour {:?}", calendar.country());
+    assert_eq!(
+        actual,
+        expected,
+        "fériés {year} pour {:?}",
+        calendar.country()
+    );
 }
 
 #[test]
@@ -60,8 +65,12 @@ fn france_alsace_moselle_2024() {
     let cal = france_alsace_moselle();
     let holidays = cal.holidays(2024);
     assert_eq!(holidays.len(), 13);
-    assert!(holidays.iter().any(|h| h.date == Date::new(2024, 3, 29) && h.name == "Vendredi saint"));
-    assert!(holidays.iter().any(|h| h.date == Date::new(2024, 12, 26) && h.name == "Saint-Étienne"));
+    assert!(holidays
+        .iter()
+        .any(|h| h.date == Date::new(2024, 3, 29) && h.name == "Vendredi saint"));
+    assert!(holidays
+        .iter()
+        .any(|h| h.date == Date::new(2024, 12, 26) && h.name == "Saint-Étienne"));
 }
 
 #[test]
@@ -145,10 +154,18 @@ fn united_states_observed_rules() {
     // 2021 : 4 juillet (dimanche) → lundi 5 ; 25 décembre (samedi) → vendredi 24 ;
     // 19 juin (samedi) → vendredi 18 ; 1er janvier 2022 (samedi) → vendredi 31 décembre 2021.
     let h2021 = us.holidays(2021);
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 6, 18) && h.name.starts_with("Juneteenth")));
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 7, 5) && h.name == "Independence Day"));
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 12, 24) && h.name == "Christmas Day"));
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 12, 31) && h.name == "New Year's Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 6, 18) && h.name.starts_with("Juneteenth")));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 7, 5) && h.name == "Independence Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 12, 24) && h.name == "Christmas Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 12, 31) && h.name == "New Year's Day"));
     assert_eq!(h2021.len(), 12);
     assert!(!h2021.iter().any(|h| h.date == Date::new(2021, 7, 4)));
     assert!(!h2021.iter().any(|h| h.date == Date::new(2021, 12, 25)));
@@ -158,15 +175,23 @@ fn united_states_observed_rules() {
     assert_eq!(h2022.len(), 10);
     assert!(!h2022.iter().any(|h| h.date == Date::new(2022, 1, 1)));
     // 25 décembre 2022 (dimanche) → lundi 26.
-    assert!(h2022.iter().any(|h| h.date == Date::new(2022, 12, 26) && h.name == "Christmas Day"));
+    assert!(h2022
+        .iter()
+        .any(|h| h.date == Date::new(2022, 12, 26) && h.name == "Christmas Day"));
     // 19 juin 2022 (dimanche) → lundi 20.
-    assert!(h2022.iter().any(|h| h.date == Date::new(2022, 6, 20) && h.name.starts_with("Juneteenth")));
+    assert!(h2022
+        .iter()
+        .any(|h| h.date == Date::new(2022, 6, 20) && h.name.starts_with("Juneteenth")));
 
     // 2023 : 1er janvier (dimanche) → lundi 2 janvier.
     let h2023 = us.holidays(2023);
-    assert!(h2023.iter().any(|h| h.date == Date::new(2023, 1, 2) && h.name == "New Year's Day"));
+    assert!(h2023
+        .iter()
+        .any(|h| h.date == Date::new(2023, 1, 2) && h.name == "New Year's Day"));
     // 11 novembre 2023 (samedi) → vendredi 10.
-    assert!(h2023.iter().any(|h| h.date == Date::new(2023, 11, 10) && h.name == "Veterans Day"));
+    assert!(h2023
+        .iter()
+        .any(|h| h.date == Date::new(2023, 11, 10) && h.name == "Veterans Day"));
     assert_eq!(h2023.len(), 11);
 }
 
@@ -210,23 +235,41 @@ fn united_kingdom_substitute_days() {
     // 2021 : Noël samedi → lundi 27 décembre ; Boxing Day dimanche → mardi 28.
     let h2021 = uk.holidays(2021);
     assert_eq!(h2021.len(), 8);
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 12, 27) && h.name == "Christmas Day"));
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 12, 28) && h.name == "Boxing Day"));
-    assert!(h2021.iter().any(|h| h.date == Date::new(2021, 1, 1) && h.name == "New Year's Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 12, 27) && h.name == "Christmas Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 12, 28) && h.name == "Boxing Day"));
+    assert!(h2021
+        .iter()
+        .any(|h| h.date == Date::new(2021, 1, 1) && h.name == "New Year's Day"));
 
     // 2022 : 1er janvier samedi → lundi 3 ; Noël dimanche → mardi 27 ;
     // Boxing Day lundi 26 reste le 26.
     let h2022 = uk.holidays(2022);
     assert_eq!(h2022.len(), 8);
-    assert!(h2022.iter().any(|h| h.date == Date::new(2022, 1, 3) && h.name == "New Year's Day"));
-    assert!(h2022.iter().any(|h| h.date == Date::new(2022, 12, 26) && h.name == "Boxing Day"));
-    assert!(h2022.iter().any(|h| h.date == Date::new(2022, 12, 27) && h.name == "Christmas Day"));
+    assert!(h2022
+        .iter()
+        .any(|h| h.date == Date::new(2022, 1, 3) && h.name == "New Year's Day"));
+    assert!(h2022
+        .iter()
+        .any(|h| h.date == Date::new(2022, 12, 26) && h.name == "Boxing Day"));
+    assert!(h2022
+        .iter()
+        .any(|h| h.date == Date::new(2022, 12, 27) && h.name == "Christmas Day"));
 
     // 2023 : 1er janvier dimanche → lundi 2 ; Noël lundi 25, Boxing Day mardi 26.
     let h2023 = uk.holidays(2023);
-    assert!(h2023.iter().any(|h| h.date == Date::new(2023, 1, 2) && h.name == "New Year's Day"));
-    assert!(h2023.iter().any(|h| h.date == Date::new(2023, 12, 25) && h.name == "Christmas Day"));
-    assert!(h2023.iter().any(|h| h.date == Date::new(2023, 12, 26) && h.name == "Boxing Day"));
+    assert!(h2023
+        .iter()
+        .any(|h| h.date == Date::new(2023, 1, 2) && h.name == "New Year's Day"));
+    assert!(h2023
+        .iter()
+        .any(|h| h.date == Date::new(2023, 12, 25) && h.name == "Christmas Day"));
+    assert!(h2023
+        .iter()
+        .any(|h| h.date == Date::new(2023, 12, 26) && h.name == "Boxing Day"));
 }
 
 #[test]

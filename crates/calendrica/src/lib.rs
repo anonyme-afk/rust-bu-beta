@@ -276,13 +276,13 @@ impl Calendar {
                 month: date.month,
             });
         }
-        let max_day = self
-            .days_in_month(date.year, date.month)
-            .ok_or(CalendarError::InvalidMonth {
-                calendar: self,
-                year: date.year,
-                month: date.month,
-            })?;
+        let max_day =
+            self.days_in_month(date.year, date.month)
+                .ok_or(CalendarError::InvalidMonth {
+                    calendar: self,
+                    year: date.year,
+                    month: date.month,
+                })?;
         if date.day == 0 || date.day > max_day {
             return Err(CalendarError::InvalidDate {
                 calendar: self,
@@ -406,7 +406,13 @@ fn parse_year(s: &str) -> Option<i32> {
 impl fmt::Display for Date {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.year < 0 {
-            write!(f, "-{:04}-{:02}-{:02}", i64::from(self.year).unsigned_abs(), self.month, self.day)
+            write!(
+                f,
+                "-{:04}-{:02}-{:02}",
+                i64::from(self.year).unsigned_abs(),
+                self.month,
+                self.day
+            )
         } else {
             write!(f, "{:04}-{:02}-{:02}", self.year, self.month, self.day)
         }
@@ -516,8 +522,7 @@ impl Weekday {
     /// Jour de semaine d'un jour julien.
     #[must_use]
     pub fn from_julian_day(jdn: i64) -> Self {
-        Self::from_iso_number(julian_day::iso_weekday_from_julian_day(jdn))
-            .unwrap_or(Self::Monday)
+        Self::from_iso_number(julian_day::iso_weekday_from_julian_day(jdn)).unwrap_or(Self::Monday)
     }
 }
 

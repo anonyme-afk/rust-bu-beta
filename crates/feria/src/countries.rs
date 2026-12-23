@@ -163,7 +163,11 @@ fn germany() -> Vec<HolidayDef> {
         def("Tag der Arbeit", fixed(5, 1), ObservedRule::None),
         def("Christi Himmelfahrt", easter(39), ObservedRule::None),
         def("Pfingstmontag", easter(50), ObservedRule::None),
-        def("Tag der Deutschen Einheit", fixed(10, 3), ObservedRule::None),
+        def(
+            "Tag der Deutschen Einheit",
+            fixed(10, 3),
+            ObservedRule::None,
+        ),
         def("1. Weihnachtstag", fixed(12, 25), ObservedRule::None),
         def("2. Weihnachtstag", fixed(12, 26), ObservedRule::None),
     ]
@@ -225,7 +229,11 @@ fn united_kingdom() -> Vec<HolidayDef> {
             last(8, Weekday::Monday),
             ObservedRule::None,
         ),
-        def("Christmas Day", fixed(12, 25), ObservedRule::NextFreeWeekday),
+        def(
+            "Christmas Day",
+            fixed(12, 25),
+            ObservedRule::NextFreeWeekday,
+        ),
         def("Boxing Day", fixed(12, 26), ObservedRule::NextFreeWeekday),
     ]
 }
@@ -237,7 +245,11 @@ fn spain() -> Vec<HolidayDef> {
         def("Viernes Santo", easter(-2), ObservedRule::None),
         def("Fiesta del Trabajo", fixed(5, 1), ObservedRule::None),
         def("Asunción de la Virgen", fixed(8, 15), ObservedRule::None),
-        def("Fiesta Nacional de España", fixed(10, 12), ObservedRule::None),
+        def(
+            "Fiesta Nacional de España",
+            fixed(10, 12),
+            ObservedRule::None,
+        ),
         def("Todos los Santos", fixed(11, 1), ObservedRule::None),
         def("Día de la Constitución", fixed(12, 6), ObservedRule::None),
         def("Inmaculada Concepción", fixed(12, 8), ObservedRule::None),
@@ -264,18 +276,42 @@ fn italy() -> Vec<HolidayDef> {
 fn belgium() -> Vec<HolidayDef> {
     vec![
         def("Nouvel An / Nieuwjaar", fixed(1, 1), ObservedRule::None),
-        def("Lundi de Pâques / Paasmaandag", easter(1), ObservedRule::None),
-        def("Fête du Travail / Dag van de Arbeid", fixed(5, 1), ObservedRule::None),
+        def(
+            "Lundi de Pâques / Paasmaandag",
+            easter(1),
+            ObservedRule::None,
+        ),
+        def(
+            "Fête du Travail / Dag van de Arbeid",
+            fixed(5, 1),
+            ObservedRule::None,
+        ),
         def("Ascension / Hemelvaart", easter(39), ObservedRule::None),
         def(
             "Lundi de Pentecôte / Pinkstermaandag",
             easter(50),
             ObservedRule::None,
         ),
-        def("Fête nationale / Nationale feestdag", fixed(7, 21), ObservedRule::None),
-        def("Assomption / O.-L.-V.-Hemelvaart", fixed(8, 15), ObservedRule::None),
-        def("Toussaint / Allerheiligen", fixed(11, 1), ObservedRule::None),
-        def("Armistice / Wapenstilstand", fixed(11, 11), ObservedRule::None),
+        def(
+            "Fête nationale / Nationale feestdag",
+            fixed(7, 21),
+            ObservedRule::None,
+        ),
+        def(
+            "Assomption / O.-L.-V.-Hemelvaart",
+            fixed(8, 15),
+            ObservedRule::None,
+        ),
+        def(
+            "Toussaint / Allerheiligen",
+            fixed(11, 1),
+            ObservedRule::None,
+        ),
+        def(
+            "Armistice / Wapenstilstand",
+            fixed(11, 11),
+            ObservedRule::None,
+        ),
         def("Noël / Kerstmis", fixed(12, 25), ObservedRule::None),
     ]
 }

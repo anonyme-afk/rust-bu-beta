@@ -36,7 +36,11 @@ fn display_roundtrip_is_stable() {
         let printed = expr.to_string();
         let reparsed = parse_formula(&printed).unwrap();
         assert_eq!(expr, reparsed, "aller-retour pour {formula} → {printed}");
-        assert_eq!(printed, reparsed.to_string(), "affichage stable pour {formula}");
+        assert_eq!(
+            printed,
+            reparsed.to_string(),
+            "affichage stable pour {formula}"
+        );
     }
 }
 
@@ -53,7 +57,11 @@ fn canonical_display_examples() {
         ("=Data!A1+1", "Data!A1+1"),
     ];
     for (input, expected) in cases {
-        assert_eq!(parse_formula(input).unwrap().to_string(), expected, "{input}");
+        assert_eq!(
+            parse_formula(input).unwrap().to_string(),
+            expected,
+            "{input}"
+        );
     }
 }
 
@@ -87,8 +95,20 @@ fn precedence_tree_structure() {
             left,
             right,
         } => {
-            assert!(matches!(*left, Expr::Binary { op: BinaryOp::Add, .. }));
-            assert!(matches!(*right, Expr::Binary { op: BinaryOp::Mul, .. }));
+            assert!(matches!(
+                *left,
+                Expr::Binary {
+                    op: BinaryOp::Add,
+                    ..
+                }
+            ));
+            assert!(matches!(
+                *right,
+                Expr::Binary {
+                    op: BinaryOp::Mul,
+                    ..
+                }
+            ));
         }
         other => panic!("arbre inattendu : {other:?}"),
     }
@@ -165,7 +185,10 @@ fn references_and_dependencies() {
 #[test]
 fn cell_ref_limits() {
     assert_eq!(CellRef::parse("A1").unwrap().to_a1(), "A1");
-    assert_eq!(CellRef::parse("$XFD$1048576").unwrap().to_a1(), "$XFD$1048576");
+    assert_eq!(
+        CellRef::parse("$XFD$1048576").unwrap().to_a1(),
+        "$XFD$1048576"
+    );
     assert!(CellRef::parse("XFE1").is_none());
     assert!(CellRef::parse("A1048577").is_none());
 }

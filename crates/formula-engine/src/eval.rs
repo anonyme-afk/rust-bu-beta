@@ -79,11 +79,13 @@ impl<'a> Evaluator<'a> {
             Expr::Bool(b) => Value::Bool(*b),
             Expr::Error(e) => Value::Error(*e),
             Expr::Reference(r) => self.eval_reference(r),
-            Expr::Range { sheet, start, end } => match self.eval_range(sheet.as_deref(), *start, *end) {
-                Operand::Range(r) if r.values.len() == 1 => r.values[0].clone(),
-                Operand::Range(_) => Value::Error(ExcelError::Value),
-                Operand::Scalar(v) => v,
-            },
+            Expr::Range { sheet, start, end } => {
+                match self.eval_range(sheet.as_deref(), *start, *end) {
+                    Operand::Range(r) if r.values.len() == 1 => r.values[0].clone(),
+                    Operand::Range(_) => Value::Error(ExcelError::Value),
+                    Operand::Scalar(v) => v,
+                }
+            }
             Expr::Name(name) => self
                 .resolver
                 .defined_name(name)
@@ -127,7 +129,12 @@ impl<'a> Evaluator<'a> {
                 (Ok(a), Ok(b)) => Value::Text(a + &b),
                 (Err(e), _) | (_, Err(e)) => Value::Error(e),
             },
-            BinaryOp::Eq | BinaryOp::Ne | BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge => {
+            BinaryOp::Eq
+            | BinaryOp::Ne
+            | BinaryOp::Lt
+            | BinaryOp::Le
+            | BinaryOp::Gt
+            | BinaryOp::Ge => {
                 let ord = match compare_values(&l, &r) {
                     Ok(o) => o,
                     Err(e) => return Value::Error(e),
@@ -296,15 +303,24 @@ mod tests {
     fn lazy_functions_and_errors() {
         let mut r = MapResolver::new();
         r.set_a1("A1", 0.0);
-        assert_eq!(eval_with("IF(A1=0,\"oui\",\"non\")", &r), Value::Text("oui".into()));
+        assert_eq!(
+            eval_with("IF(A1=0,\"oui\",\"non\")", &r),
+            Value::Text("oui".into())
+        );
         // La branche non choisie n'est pas évaluée.
         assert_eq!(eval_with("IF(TRUE,1,1/0)", &r), Value::Number(1.0));
         assert_eq!(eval_with("IF(FALSE,1)", &r), Value::Bool(false));
         assert_eq!(eval_with("IF(1/0,1,2)", &r), Value::Error(ExcelError::Div0));
-        assert_eq!(eval_with("IFERROR(1/0,\"ok\")", &r), Value::Text("ok".into()));
+        assert_eq!(
+            eval_with("IFERROR(1/0,\"ok\")", &r),
+            Value::Text("ok".into())
+        );
         assert_eq!(eval_with("IFERROR(5,\"ok\")", &r), Value::Number(5.0));
         assert_eq!(eval_with("IFNA(#N/A,\"ok\")", &r), Value::Text("ok".into()));
-        assert_eq!(eval_with("IFNA(1/0,\"ok\")", &r), Value::Error(ExcelError::Div0));
+        assert_eq!(
+            eval_with("IFNA(1/0,\"ok\")", &r),
+            Value::Error(ExcelError::Div0)
+        );
         // Propagation des erreurs dans les opérateurs.
         assert_eq!(eval_with("1+#DIV/0!", &r), Value::Error(ExcelError::Div0));
         assert_eq!(eval_with("SUM(1,#N/A)", &r), Value::Error(ExcelError::Na));
@@ -330,6 +346,9 @@ mod tests {
         let expr = parse_formula("SUM(Data!A1:A2)").unwrap();
         assert_eq!(evaluate(&expr, &MultiSheet), Value::Number(300.0));
         let expr = parse_formula("A1").unwrap();
-        assert_eq!(evaluate_in(&expr, &MultiSheet, Some("Data")), Value::Number(100.0));
+        assert_eq!(
+            evaluate_in(&expr, &MultiSheet, Some("Data")),
+            Value::Number(100.0)
+        );
     }
 }

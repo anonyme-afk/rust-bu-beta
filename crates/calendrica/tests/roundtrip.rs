@@ -60,7 +60,10 @@ fn days_in_month_matches_year_length() {
                 let len = cal
                     .days_in_month(year, month)
                     .unwrap_or_else(|| panic!("{cal} {year}-{month} devrait exister"));
-                assert!((1..=31).contains(&len), "{cal} {year}-{month} : {len} jours");
+                assert!(
+                    (1..=31).contains(&len),
+                    "{cal} {year}-{month} : {len} jours"
+                );
                 sum += u32::from(len);
             }
             assert_eq!(

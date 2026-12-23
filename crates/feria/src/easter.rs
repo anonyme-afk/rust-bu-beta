@@ -80,7 +80,11 @@ mod tests {
     fn easter_is_always_sunday_between_bounds() {
         for year in MIN_YEAR..=MAX_YEAR {
             let date = easter_sunday(year).unwrap();
-            assert_eq!(date.weekday(), crate::date::Weekday::Sunday, "Pâques {year}");
+            assert_eq!(
+                date.weekday(),
+                crate::date::Weekday::Sunday,
+                "Pâques {year}"
+            );
             assert!((3..=4).contains(&date.month), "Pâques {year} : {date}");
             // Pâques tombe entre le 22 mars et le 25 avril inclus.
             let earliest = Date::new(year, 3, 22);

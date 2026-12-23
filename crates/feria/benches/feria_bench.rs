@@ -34,10 +34,17 @@ fn bench_business_arithmetic(c: &mut Criterion) {
         b.iter(|| black_box(fr.add_business_days(black_box(start), 20)));
     });
     c.bench_function("business_days_between_365/france", |b| {
-        b.iter(|| black_box(fr.business_days_between(black_box(start), black_box(Date::new(2024, 12, 31)))));
+        b.iter(|| {
+            black_box(
+                fr.business_days_between(black_box(start), black_box(Date::new(2024, 12, 31))),
+            )
+        });
     });
-    let custom = HolidayCalendar::for_country(Country::France)
-        .with_rule("Pont", HolidayRule::Fixed { month: 8, day: 16 }, ObservedRule::None);
+    let custom = HolidayCalendar::for_country(Country::France).with_rule(
+        "Pont",
+        HolidayRule::Fixed { month: 8, day: 16 },
+        ObservedRule::None,
+    );
     c.bench_function("custom_rule_holidays_year", |b| {
         b.iter(|| black_box(custom.holidays(black_box(2024))));
     });

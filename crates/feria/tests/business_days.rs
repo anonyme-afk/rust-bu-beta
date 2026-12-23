@@ -13,7 +13,10 @@ fn france_2024_business_days_count() {
     // 10 fériés tombent en semaine (le 14 juillet est un dimanche), soit
     // 252 jours ouvrés dans l'année. L'intervalle (1er janv., 31 déc.]
     // exclut le 1er janvier, qui n'était de toute façon pas ouvré.
-    assert_eq!(fr.business_days_between(d(2024, 1, 1), d(2024, 12, 31)), 252);
+    assert_eq!(
+        fr.business_days_between(d(2024, 1, 1), d(2024, 12, 31)),
+        252
+    );
     // Vérification directe : 1er janvier 2024 est férié (lundi).
     assert!(!fr.is_business_day(d(2024, 1, 1)));
     // 2 janvier 2024 (mardi) est ouvré.
@@ -157,5 +160,7 @@ fn holidays_between_ranges() {
     assert_eq!(list.len(), 2);
     assert_eq!(list[0].date, d(2024, 6, 19));
     assert_eq!(list[1].date, d(2024, 7, 4));
-    assert!(us.holidays_between(d(2024, 7, 31), d(2024, 6, 1)).is_empty());
+    assert!(us
+        .holidays_between(d(2024, 7, 31), d(2024, 6, 1))
+        .is_empty());
 }

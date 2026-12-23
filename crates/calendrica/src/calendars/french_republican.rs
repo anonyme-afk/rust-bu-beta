@@ -116,7 +116,11 @@ pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
     }
     let day_of_year = jdn - new_year(year); // 0..=365
     if day_of_year < 360 {
-        (year, (day_of_year / 30 + 1) as u8, (day_of_year % 30 + 1) as u8)
+        (
+            year,
+            (day_of_year / 30 + 1) as u8,
+            (day_of_year % 30 + 1) as u8,
+        )
     } else {
         (year, 13, (day_of_year - 359) as u8)
     }

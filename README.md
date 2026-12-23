@@ -44,6 +44,21 @@ Chaque crate possède son propre README (installation, exemples, couverture,
 limites documentées), sa documentation API (`cargo doc`), ses tests et ses
 benchmarks.
 
+## État de vérification (23 décembre 2026)
+
+| Vérification | Résultat |
+|---|---|
+| `cargo fmt --all -- --check` | OK |
+| `cargo clippy --workspace --all-targets --all-features -- -D warnings` | 0 avertissement |
+| `cargo test --workspace --all-features` | **161 tests réussis, 0 échec** |
+| `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps` | OK |
+| `cargo build -p calendrica --no-default-features` | OK (`no_std`) |
+| `cargo audit` (RustSec, 1 689 avis) | 0 vulnérabilité |
+| Benchmarks Criterion | exécutés pour les 3 crates (voir `docs/VERIFICATION.md`) |
+
+Détail complet, y compris les limites et ce qui n'a pas encore été vérifié :
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+
 ## Démarche d'audit
 
 - Source : API publique crates.io (`updated_at`, `downloads`,
@@ -66,6 +81,7 @@ benchmarks.
 │   ├── AUDIT.md            # phase 1 — audit de l'écosystème
 │   ├── INVENTORY.md        # phase 2 — inventaire & priorisation
 │   ├── DECISIONS.md        # journal des décisions d'architecture
+│   ├── VERIFICATION.md     # rapport de vérification (phase 4)
 │   └── ROADMAP.md          # lacunes restantes et priorités différées
 ├── .github/workflows/ci.yml
 ├── LICENSE-MIT

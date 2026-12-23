@@ -30,4 +30,3 @@ pub(crate) fn month_index(month: u8) -> Option<usize> {
         Some(usize::from(month - 1))
     }
 }
-

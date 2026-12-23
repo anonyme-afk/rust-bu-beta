@@ -81,7 +81,10 @@ fn detects_cycles() {
     // Une cellule saine qui dépend du cycle reste non calculée mais aucune
     // valeur partielle n'est écrite.
     s.set_formula(4, 1, "=A1+1").unwrap();
-    assert!(matches!(s.recalculate(), Err(RecalcError::CircularReference { .. })));
+    assert!(matches!(
+        s.recalculate(),
+        Err(RecalcError::CircularReference { .. })
+    ));
     assert_eq!(s.get_value(4, 1), Value::Empty);
 }
 
@@ -94,14 +97,20 @@ fn detects_self_reference_and_cycle_through_range() {
 
     let mut s = Sheet::new("F");
     s.set_formula(1, 1, "=SUM(A1:A3)").unwrap();
-    assert!(matches!(s.recalculate(), Err(RecalcError::CircularReference { .. })));
+    assert!(matches!(
+        s.recalculate(),
+        Err(RecalcError::CircularReference { .. })
+    ));
 
     // Cycle indirect via plage : A1 = SOMME(B1:B2), B2 = A1.
     let mut s = Sheet::new("F");
     s.set_formula(1, 1, "=SUM(B1:B2)").unwrap();
     s.set_value(2, 1, 4.0);
     s.set_formula(2, 2, "=A1*2").unwrap();
-    assert!(matches!(s.recalculate(), Err(RecalcError::CircularReference { .. })));
+    assert!(matches!(
+        s.recalculate(),
+        Err(RecalcError::CircularReference { .. })
+    ));
 }
 
 #[test]
@@ -185,8 +194,10 @@ fn lookup_sheet_with_index_match() {
             Err(_) => s.set_value(col, row, v),
         }
     }
-    s.set_formula(4, 1, "=INDEX(B1:B3,MATCH(\"Cerise\",A1:A3,0))").unwrap();
-    s.set_formula(4, 2, "=VLOOKUP(\"Banane\",A1:B3,2,FALSE)").unwrap();
+    s.set_formula(4, 1, "=INDEX(B1:B3,MATCH(\"Cerise\",A1:A3,0))")
+        .unwrap();
+    s.set_formula(4, 2, "=VLOOKUP(\"Banane\",A1:B3,2,FALSE)")
+        .unwrap();
     s.recalculate().unwrap();
     assert_eq!(s.get_value(4, 1), Value::Number(4.0));
     assert_eq!(s.get_value(4, 2), Value::Number(0.5));

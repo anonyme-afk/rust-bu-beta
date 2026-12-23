@@ -389,14 +389,8 @@ mod tests {
         assert_eq!(cal.add_business_days(friday, 1), Date::new(2024, 1, 8));
         assert_eq!(cal.add_business_days(friday, 5), Date::new(2024, 1, 12));
         assert_eq!(cal.add_business_days(friday, 0), friday);
-        assert_eq!(
-            cal.add_business_days(Date::new(2024, 1, 8), -1),
-            friday
-        );
-        assert_eq!(
-            cal.business_days_between(friday, Date::new(2024, 1, 12)),
-            5
-        );
+        assert_eq!(cal.add_business_days(Date::new(2024, 1, 8), -1), friday);
+        assert_eq!(cal.business_days_between(friday, Date::new(2024, 1, 12)), 5);
         assert_eq!(
             cal.business_days_between(Date::new(2024, 1, 12), friday),
             -5
@@ -410,7 +404,9 @@ mod tests {
         assert_eq!(list.len(), 2);
         assert_eq!(list[0].date, Date::new(2024, 12, 25));
         assert_eq!(list[1].date, Date::new(2025, 1, 1));
-        assert!(cal.holidays_between(Date::new(2025, 1, 6), Date::new(2024, 1, 1)).is_empty());
+        assert!(cal
+            .holidays_between(Date::new(2025, 1, 6), Date::new(2024, 1, 1))
+            .is_empty());
     }
 
     #[test]

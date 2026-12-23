@@ -105,10 +105,25 @@
 
 ## 4. Inventaire actualisé des bibliothèques réalisées
 
-| Crate | Version | Rôle | État |
-|---|---|---|---|
-| `feria` | 0.1.0 | Jours fériés & jours ouvrés multi-pays | Voir README et `crates/feria` |
-| `formula-engine` | 0.1.0 | Moteur de formules de tableur | Voir README et `crates/formula-engine` |
-| `calendrica` | 0.1.0 | Arithmétique multi-calendriers | Voir README et `crates/calendrica` |
+| Crate | Version | Rôle | Tests | État |
+|---|---|---|---|---|
+| `calendrica` | 0.1.0 | Arithmétique multi-calendriers (10 calendriers + JDN) | 36 | Vérifié — voir `docs/VERIFICATION.md` |
+| `feria` | 0.1.0 | Jours fériés & jours ouvrés multi-pays (7 pays + Alsace-Moselle) | 49 | Vérifié — voir `docs/VERIFICATION.md` |
+| `formula-engine` | 0.1.0 | Moteur de formules de tableur (95 fonctions, recalcul) | 76 | Vérifié — voir `docs/VERIFICATION.md` |
+
+**Total : 161 tests réussis, clippy et rustfmt propres, doc `-D warnings`
+propre, `cargo audit` : 0 vulnérabilité.**
+
+### Lacunes restantes (voir `docs/ROADMAP.md`)
+
+| Priorité | Lacune | État |
+|---|---|---|
+| P1 | `feria` : 12 pays supplémentaires + subdivisions régionales | À faire |
+| P1 | `formula-engine` : dates sérielles, fonctions financières, `XLOOKUP`, tableaux constants | À faire |
+| P1 | `calendrica` : calendriers chinois, maya, formatage localisé | À faire |
+| P1 | Couches FFI C (`feria-capi`, `formula-engine-capi`) | Proposé, non implémenté |
+| P2 | Client météo typé (Open-Meteo) | À faire |
+| P2 | Analyse d'adresses postales internationales | Nécessite décision sur les données sous licence |
+| P3 | POS tagging statistique, OCR pur Rust | Recherche |
 
 Cet inventaire est mis à jour à chaque itération (voir `docs/ROADMAP.md`).

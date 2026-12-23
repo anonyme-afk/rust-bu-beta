@@ -282,8 +282,14 @@ mod tests {
         assert_eq!(Value::Text(" 1.5 ".into()).as_number(), Ok(1.5));
         assert_eq!(Value::Text("50%".into()).as_number(), Ok(0.5));
         assert_eq!(Value::Text("1,234.5".into()).as_number(), Ok(1234.5));
-        assert_eq!(Value::Text("abc".into()).as_number(), Err(ExcelError::Value));
-        assert_eq!(Value::Error(ExcelError::Div0).as_number(), Err(ExcelError::Div0));
+        assert_eq!(
+            Value::Text("abc".into()).as_number(),
+            Err(ExcelError::Value)
+        );
+        assert_eq!(
+            Value::Error(ExcelError::Div0).as_number(),
+            Err(ExcelError::Div0)
+        );
 
         assert_eq!(Value::Number(3.0).as_text(), Ok("3".to_string()));
         assert_eq!(Value::Bool(false).as_text(), Ok("FALSE".to_string()));
@@ -317,7 +323,10 @@ mod tests {
         assert_eq!(Value::Error(ExcelError::Na).to_string(), "#N/A");
         assert_eq!(Value::Empty.to_string(), "");
         assert!(Value::Error(ExcelError::Num).is_error());
-        assert_eq!(Value::Error(ExcelError::Num).as_error(), Some(ExcelError::Num));
+        assert_eq!(
+            Value::Error(ExcelError::Num).as_error(),
+            Some(ExcelError::Num)
+        );
         assert!(Value::Empty.is_empty());
         assert_eq!(Value::from(1.0), Value::Number(1.0));
         assert_eq!(Value::from("x"), Value::Text("x".into()));

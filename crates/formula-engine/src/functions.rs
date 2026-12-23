@@ -291,7 +291,9 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
             }
             Ok(num(nums.iter().product()))
         })()),
-        "SUMSQ" => finish((|| Ok(num(collect_numbers(args)?.iter().map(|x| x * x).sum())))()),
+        "SUMSQ" => finish((|| {
+            Ok(num(collect_numbers(args)?.iter().map(|x| x * x).sum()))
+        })()),
 
         // ----- Statistiques -----
         "SUM" => finish((|| Ok(num(collect_numbers(args)?.iter().sum())))()),
@@ -352,7 +354,9 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
         "NA" => err(ExcelError::Na),
 
         // ----- Texte -----
-        "LEN" => finish((|| Ok(Value::Number(text(args, 0)?.chars().count() as f64)))()),
+        "LEN" => finish((|| {
+            Ok(Value::Number(text(args, 0)?.chars().count() as f64))
+        })()),
         "LEFT" => finish((|| {
             let s = text(args, 0)?;
             let n = opt_number(args, 1, 1.0)?.trunc();
@@ -447,7 +451,9 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
         })()),
         "CLEAN" => finish((|| {
             let s = text(args, 0)?;
-            Ok(Value::Text(s.chars().filter(|&c| (c as u32) >= 32).collect()))
+            Ok(Value::Text(
+                s.chars().filter(|&c| (c as u32) >= 32).collect(),
+            ))
         })()),
         "CONCAT" | "CONCATENATE" => finish(concat(args)),
         "TEXTJOIN" => finish(textjoin(args)),
@@ -500,11 +506,19 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
             )))
         })()),
         "ISNA" => finish((|| {
-            Ok(Value::Bool(scalar(args, 0)? == Value::Error(ExcelError::Na)))
+            Ok(Value::Bool(
+                scalar(args, 0)? == Value::Error(ExcelError::Na),
+            ))
         })()),
-        "ISNUMBER" => finish((|| Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Number(_)))))()),
-        "ISTEXT" => finish((|| Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Text(_)))))()),
-        "ISLOGICAL" => finish((|| Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Bool(_)))))()),
+        "ISNUMBER" => finish((|| {
+            Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Number(_))))
+        })()),
+        "ISTEXT" => finish((|| {
+            Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Text(_))))
+        })()),
+        "ISLOGICAL" => finish((|| {
+            Ok(Value::Bool(matches!(scalar(args, 0)?, Value::Bool(_))))
+        })()),
         "N" => finish((|| match scalar(args, 0)? {
             Value::Number(n) => Ok(Value::Number(n)),
             Value::Bool(b) => Ok(Value::Number(if b { 1.0 } else { 0.0 })),
@@ -694,7 +708,9 @@ fn count_blank(args: &[Operand]) -> Result<Value, ExcelError> {
                 count += r
                     .values
                     .iter()
-                    .filter(|v| matches!(v, Value::Empty) || matches!(v, Value::Text(s) if s.is_empty()))
+                    .filter(|v| {
+                        matches!(v, Value::Empty) || matches!(v, Value::Text(s) if s.is_empty())
+                    })
                     .count();
             }
         }
@@ -713,7 +729,10 @@ enum VarianceKind {
 fn variance_result(args: &[Operand], kind: VarianceKind) -> Result<Value, ExcelError> {
     let nums = collect_numbers(args)?;
     let n = nums.len();
-    let sample = matches!(kind, VarianceKind::SampleVariance | VarianceKind::SampleStdev);
+    let sample = matches!(
+        kind,
+        VarianceKind::SampleVariance | VarianceKind::SampleStdev
+    );
     if n == 0 || (sample && n < 2) {
         return Err(ExcelError::Div0);
     }
@@ -1194,11 +1213,7 @@ mod tests {
     }
 
     fn range(rows: u32, cols: u32, values: Vec<Value>) -> Operand {
-        Operand::Range(RangeData {
-            rows,
-            cols,
-            values,
-        })
+        Operand::Range(RangeData { rows, cols, values })
     }
 
     #[test]
@@ -1228,8 +1243,14 @@ mod tests {
         assert_eq!(call("PERMUT", &[s(5.0), s(2.0)]), Value::Number(20.0));
         assert_eq!(call("GCD", &[s(12.0), s(18.0)]), Value::Number(6.0));
         assert_eq!(call("LCM", &[s(4.0), s(6.0)]), Value::Number(12.0));
-        assert_eq!(call("DEGREES", &[s(std::f64::consts::PI)]), Value::Number(180.0));
-        assert_eq!(call("ATAN2", &[s(1.0), s(1.0)]), Value::Number(std::f64::consts::FRAC_PI_4));
+        assert_eq!(
+            call("DEGREES", &[s(std::f64::consts::PI)]),
+            Value::Number(180.0)
+        );
+        assert_eq!(
+            call("ATAN2", &[s(1.0), s(1.0)]),
+            Value::Number(std::f64::consts::FRAC_PI_4)
+        );
     }
 
     #[test]
@@ -1254,7 +1275,16 @@ mod tests {
 
     #[test]
     fn stats() {
-        let r = range(1, 4, vec![Value::Number(1.0), Value::Number(2.0), Value::Text("x".into()), Value::Number(4.0)]);
+        let r = range(
+            1,
+            4,
+            vec![
+                Value::Number(1.0),
+                Value::Number(2.0),
+                Value::Text("x".into()),
+                Value::Number(4.0),
+            ],
+        );
         assert_eq!(call("SUM", &[r.clone()]), Value::Number(7.0));
         assert_eq!(call("SUM", &[s(1.0), s(true), s("2")]), Value::Number(4.0));
         assert_eq!(call("AVERAGE", &[r.clone()]), Value::Number(7.0 / 3.0));
@@ -1272,11 +1302,18 @@ mod tests {
         assert_eq!(call("COUNTBLANK", &[empty.clone()]), Value::Number(1.0));
         assert_eq!(call("SUM", &[empty.clone()]), Value::Number(0.0));
         assert_eq!(call("AVERAGE", &[empty.clone()]), err(ExcelError::Div0));
-        let nums = range(1, 3, vec![Value::Number(2.0), Value::Number(4.0), Value::Number(6.0)]);
+        let nums = range(
+            1,
+            3,
+            vec![Value::Number(2.0), Value::Number(4.0), Value::Number(6.0)],
+        );
         assert_eq!(call("VAR", &[nums.clone()]), Value::Number(4.0));
         assert_eq!(call("STDEV", &[nums.clone()]), Value::Number(2.0));
         assert_eq!(call("VARP", &[nums.clone()]), Value::Number(8.0 / 3.0));
-        assert_eq!(call("STDEVP", &[nums.clone()]), Value::Number((8.0_f64 / 3.0).sqrt()));
+        assert_eq!(
+            call("STDEVP", &[nums.clone()]),
+            Value::Number((8.0_f64 / 3.0).sqrt())
+        );
         assert_eq!(call("VAR", &[s(1.0)]), err(ExcelError::Div0));
     }
 
@@ -1290,44 +1327,87 @@ mod tests {
         assert_eq!(call("XOR", &[s(true), s(true)]), Value::Bool(false));
         assert_eq!(call("XOR", &[s(true), s(false)]), Value::Bool(true));
         assert_eq!(call("AND", &[s("texte")]), err(ExcelError::Value));
-        let r = range(1, 3, vec![Value::Bool(true), Value::Text("x".into()), Value::Empty]);
+        let r = range(
+            1,
+            3,
+            vec![Value::Bool(true), Value::Text("x".into()), Value::Empty],
+        );
         assert_eq!(call("AND", &[r.clone()]), Value::Bool(true));
         assert_eq!(call("OR", &[r]), Value::Bool(true));
-        assert_eq!(call("IFS", &[s(false), s(1.0), s(true), s(2.0)]), Value::Number(2.0));
+        assert_eq!(
+            call("IFS", &[s(false), s(1.0), s(true), s(2.0)]),
+            Value::Number(2.0)
+        );
         assert_eq!(call("IFS", &[s(false), s(1.0)]), err(ExcelError::Na));
         assert_eq!(
             call("SWITCH", &[s(2.0), s(1.0), s("un"), s(2.0), s("deux")]),
             Value::Text("deux".into())
         );
-        assert_eq!(call("SWITCH", &[s(3.0), s(1.0), s("un"), s("autre")]), Value::Text("autre".into()));
+        assert_eq!(
+            call("SWITCH", &[s(3.0), s(1.0), s("un"), s("autre")]),
+            Value::Text("autre".into())
+        );
     }
 
     #[test]
     fn text_functions() {
         assert_eq!(call("LEN", &[s("héllo")]), Value::Number(5.0));
-        assert_eq!(call("LEFT", &[s("abcdef"), s(2.0)]), Value::Text("ab".into()));
+        assert_eq!(
+            call("LEFT", &[s("abcdef"), s(2.0)]),
+            Value::Text("ab".into())
+        );
         assert_eq!(call("LEFT", &[s("abcdef")]), Value::Text("a".into()));
-        assert_eq!(call("RIGHT", &[s("abcdef"), s(2.0)]), Value::Text("ef".into()));
-        assert_eq!(call("MID", &[s("abcdef"), s(2.0), s(3.0)]), Value::Text("bcd".into()));
+        assert_eq!(
+            call("RIGHT", &[s("abcdef"), s(2.0)]),
+            Value::Text("ef".into())
+        );
+        assert_eq!(
+            call("MID", &[s("abcdef"), s(2.0), s(3.0)]),
+            Value::Text("bcd".into())
+        );
         assert_eq!(call("UPPER", &[s("abc")]), Value::Text("ABC".into()));
         assert_eq!(call("LOWER", &[s("ABC")]), Value::Text("abc".into()));
-        assert_eq!(call("PROPER", &[s("hello world-foo")]), Value::Text("Hello World-Foo".into()));
+        assert_eq!(
+            call("PROPER", &[s("hello world-foo")]),
+            Value::Text("Hello World-Foo".into())
+        );
         assert_eq!(call("TRIM", &[s("  a   b  ")]), Value::Text("a b".into()));
         assert_eq!(call("FIND", &[s("b"), s("abcabc")]), Value::Number(2.0));
         assert_eq!(call("FIND", &[s("B"), s("abcabc")]), err(ExcelError::Value));
         assert_eq!(call("SEARCH", &[s("B"), s("abcabc")]), Value::Number(2.0));
-        assert_eq!(call("SEARCH", &[s("b"), s("abcabc"), s(3.0)]), Value::Number(5.0));
-        assert_eq!(call("SUBSTITUTE", &[s("a-b-c"), s("-"), s("+")]), Value::Text("a+b+c".into()));
-        assert_eq!(call("SUBSTITUTE", &[s("a-b-c"), s("-"), s("+"), s(2.0)]), Value::Text("a-b+c".into()));
-        assert_eq!(call("REPLACE", &[s("abcdef"), s(2.0), s(3.0), s("X")]), Value::Text("aXef".into()));
-        assert_eq!(call("CONCAT", &[s("a"), s(1.0), s(true)]), Value::Text("a1TRUE".into()));
-        assert_eq!(call("CONCATENATE", &[s("a"), s("b")]), Value::Text("ab".into()));
+        assert_eq!(
+            call("SEARCH", &[s("b"), s("abcabc"), s(3.0)]),
+            Value::Number(5.0)
+        );
+        assert_eq!(
+            call("SUBSTITUTE", &[s("a-b-c"), s("-"), s("+")]),
+            Value::Text("a+b+c".into())
+        );
+        assert_eq!(
+            call("SUBSTITUTE", &[s("a-b-c"), s("-"), s("+"), s(2.0)]),
+            Value::Text("a-b+c".into())
+        );
+        assert_eq!(
+            call("REPLACE", &[s("abcdef"), s(2.0), s(3.0), s("X")]),
+            Value::Text("aXef".into())
+        );
+        assert_eq!(
+            call("CONCAT", &[s("a"), s(1.0), s(true)]),
+            Value::Text("a1TRUE".into())
+        );
+        assert_eq!(
+            call("CONCATENATE", &[s("a"), s("b")]),
+            Value::Text("ab".into())
+        );
         assert_eq!(
             call("TEXTJOIN", &[s("-"), s(true), s("a"), s(""), s("b")]),
             Value::Text("a-b".into())
         );
         assert_eq!(call("EXACT", &[s("abc"), s("ABC")]), Value::Bool(false));
-        assert_eq!(call("REPT", &[s("ab"), s(3.0)]), Value::Text("ababab".into()));
+        assert_eq!(
+            call("REPT", &[s("ab"), s(3.0)]),
+            Value::Text("ababab".into())
+        );
         assert_eq!(call("CHAR", &[s(65.0)]), Value::Text("A".into()));
         assert_eq!(call("CODE", &[s("A")]), Value::Number(65.0));
         assert_eq!(call("VALUE", &[s("12.5")]), Value::Number(12.5));
@@ -1384,19 +1464,44 @@ mod tests {
             call("VLOOKUP", &[s(2.0), table.clone(), s(3.0), s(false)]),
             err(ExcelError::Ref)
         );
-        assert_eq!(call("INDEX", &[table.clone(), s(2.0), s(2.0)]), Value::Text("deux".into()));
-        assert_eq!(call("INDEX", &[table.clone(), s(2.0)]), err(ExcelError::Value));
-        assert_eq!(call("INDEX", &[table.clone(), s(4.0), s(1.0)]), err(ExcelError::Ref));
+        assert_eq!(
+            call("INDEX", &[table.clone(), s(2.0), s(2.0)]),
+            Value::Text("deux".into())
+        );
+        assert_eq!(
+            call("INDEX", &[table.clone(), s(2.0)]),
+            err(ExcelError::Value)
+        );
+        assert_eq!(
+            call("INDEX", &[table.clone(), s(4.0), s(1.0)]),
+            err(ExcelError::Ref)
+        );
         let col = range(
             3,
             1,
-            vec![Value::Number(10.0), Value::Number(20.0), Value::Number(30.0)],
+            vec![
+                Value::Number(10.0),
+                Value::Number(20.0),
+                Value::Number(30.0),
+            ],
         );
         assert_eq!(call("INDEX", &[col.clone(), s(2.0)]), Value::Number(20.0));
-        assert_eq!(call("MATCH", &[s(20.0), col.clone(), s(0.0)]), Value::Number(2.0));
-        assert_eq!(call("MATCH", &[s(25.0), col.clone(), s(1.0)]), Value::Number(2.0));
-        assert_eq!(call("MATCH", &[s(5.0), col.clone(), s(1.0)]), err(ExcelError::Na));
-        assert_eq!(call("CHOOSE", &[s(2.0), s("a"), s("b"), s("c")]), Value::Text("b".into()));
+        assert_eq!(
+            call("MATCH", &[s(20.0), col.clone(), s(0.0)]),
+            Value::Number(2.0)
+        );
+        assert_eq!(
+            call("MATCH", &[s(25.0), col.clone(), s(1.0)]),
+            Value::Number(2.0)
+        );
+        assert_eq!(
+            call("MATCH", &[s(5.0), col.clone(), s(1.0)]),
+            err(ExcelError::Na)
+        );
+        assert_eq!(
+            call("CHOOSE", &[s(2.0), s("a"), s("b"), s("c")]),
+            Value::Text("b".into())
+        );
         assert_eq!(call("CHOOSE", &[s(5.0), s("a")]), err(ExcelError::Value));
         assert_eq!(call("ROWS", &[table.clone()]), Value::Number(3.0));
         assert_eq!(call("COLUMNS", &[table]), Value::Number(2.0));

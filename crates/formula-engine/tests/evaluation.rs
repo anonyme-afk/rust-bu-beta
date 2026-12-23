@@ -1,6 +1,8 @@
 //! Tests d'intégration : évaluation et sémantique Excel.
 
-use formula_engine::{evaluate, evaluate_in, parse_formula, ExcelError, MapResolver, Resolver, Value};
+use formula_engine::{
+    evaluate, evaluate_in, parse_formula, ExcelError, MapResolver, Resolver, Value,
+};
 
 fn eval(formula: &str) -> Value {
     let r = MapResolver::new();
@@ -102,18 +104,36 @@ fn references_names_and_ranges() {
 #[test]
 fn lazy_conditionals() {
     let r = sample_resolver();
-    assert_eq!(eval_in("=IF(A1=10,\"dix\",\"autre\")", &r), Value::Text("dix".into()));
-    assert_eq!(eval_in("=IF(A1>100,\"grand\",\"petit\")", &r), Value::Text("petit".into()));
+    assert_eq!(
+        eval_in("=IF(A1=10,\"dix\",\"autre\")", &r),
+        Value::Text("dix".into())
+    );
+    assert_eq!(
+        eval_in("=IF(A1>100,\"grand\",\"petit\")", &r),
+        Value::Text("petit".into())
+    );
     // La branche non prise n'est pas évaluée (pas de #DIV/0!).
     assert_eq!(eval_in("=IF(TRUE,1,1/0)", &r), Value::Number(1.0));
     assert_eq!(eval_in("=IF(FALSE,1/0,2)", &r), Value::Number(2.0));
     assert_eq!(eval_in("=IF(FALSE,1)", &r), Value::Bool(false));
     assert_eq!(eval_in("=IF(1/0,1,2)", &r), Value::Error(ExcelError::Div0));
-    assert_eq!(eval_in("=IFERROR(1/0,\"secours\")", &r), Value::Text("secours".into()));
+    assert_eq!(
+        eval_in("=IFERROR(1/0,\"secours\")", &r),
+        Value::Text("secours".into())
+    );
     assert_eq!(eval_in("=IFERROR(A1,\"secours\")", &r), Value::Number(10.0));
-    assert_eq!(eval_in("=IFNA(#N/A,\"secours\")", &r), Value::Text("secours".into()));
-    assert_eq!(eval_in("=IFNA(1/0,\"secours\")", &r), Value::Error(ExcelError::Div0));
-    assert_eq!(eval_in("=IFS(A1>100,1,A1>=10,2,TRUE,3)", &r), Value::Number(2.0));
+    assert_eq!(
+        eval_in("=IFNA(#N/A,\"secours\")", &r),
+        Value::Text("secours".into())
+    );
+    assert_eq!(
+        eval_in("=IFNA(1/0,\"secours\")", &r),
+        Value::Error(ExcelError::Div0)
+    );
+    assert_eq!(
+        eval_in("=IFS(A1>100,1,A1>=10,2,TRUE,3)", &r),
+        Value::Number(2.0)
+    );
     assert_eq!(
         eval_in("=SWITCH(B1,\"Pomme\",1,\"Banane\",2,\"autre\")", &r),
         Value::Number(1.0)
@@ -178,19 +198,40 @@ fn text_functions_integration() {
     assert_eq!(eval_in("=RIGHT(B2,4)", &r), Value::Text("nane".into()));
     assert_eq!(eval_in("=MID(B3,2,3)", &r), Value::Text("eri".into()));
     assert_eq!(eval_in("=LEN(B1)", &r), Value::Number(5.0));
-    assert_eq!(eval_in("=UPPER(B1)&\"-\"&LOWER(B2)", &r), Value::Text("POMME-banane".into()));
-    assert_eq!(eval_in("=PROPER(\"hello world\")", &r), Value::Text("Hello World".into()));
-    assert_eq!(eval_in("=TRIM(\"  a   b  \")", &r), Value::Text("a b".into()));
+    assert_eq!(
+        eval_in("=UPPER(B1)&\"-\"&LOWER(B2)", &r),
+        Value::Text("POMME-banane".into())
+    );
+    assert_eq!(
+        eval_in("=PROPER(\"hello world\")", &r),
+        Value::Text("Hello World".into())
+    );
+    assert_eq!(
+        eval_in("=TRIM(\"  a   b  \")", &r),
+        Value::Text("a b".into())
+    );
     assert_eq!(eval_in("=SEARCH(\"AN\",B2)", &r), Value::Number(2.0));
     assert_eq!(eval_in("=FIND(\"an\",B2)", &r), Value::Number(2.0));
-    assert_eq!(eval_in("=SUBSTITUTE(B1,\"m\",\"MM\")", &r), Value::Text("PoMMMMe".into()));
+    assert_eq!(
+        eval_in("=SUBSTITUTE(B1,\"m\",\"MM\")", &r),
+        Value::Text("PoMMMMe".into())
+    );
     assert_eq!(
         eval_in("=SUBSTITUTE(B1,\"m\",\"MM\",1)", &r),
         Value::Text("PoMMme".into())
     );
-    assert_eq!(eval_in("=REPLACE(B1,1,1,\"C\")", &r), Value::Text("Comme".into()));
-    assert_eq!(eval_in("=CONCAT(B1,\" \",B2)", &r), Value::Text("Pomme Banane".into()));
-    assert_eq!(eval_in("=TEXTJOIN(\", \",TRUE,B1,\"\",B2,B3)", &r), Value::Text("Pomme, Banane, Cerise".into()));
+    assert_eq!(
+        eval_in("=REPLACE(B1,1,1,\"C\")", &r),
+        Value::Text("Comme".into())
+    );
+    assert_eq!(
+        eval_in("=CONCAT(B1,\" \",B2)", &r),
+        Value::Text("Pomme Banane".into())
+    );
+    assert_eq!(
+        eval_in("=TEXTJOIN(\", \",TRUE,B1,\"\",B2,B3)", &r),
+        Value::Text("Pomme, Banane, Cerise".into())
+    );
     assert_eq!(eval_in("=EXACT(B1,\"Pomme\")", &r), Value::Bool(true));
     assert_eq!(eval_in("=EXACT(B1,\"pomme\")", &r), Value::Bool(false));
     assert_eq!(eval_in("=REPT(\"ab\",3)", &r), Value::Text("ababab".into()));
@@ -215,30 +256,18 @@ fn lookup_functions_integration() {
         Value::Error(ExcelError::Na)
     );
     // Approximation sur une plage triée : clés 10, 20, 30 en colonne A.
-    assert_eq!(
-        eval_in("=VLOOKUP(25,A1:C3,3,TRUE)", &r),
-        Value::Number(2.5)
-    );
+    assert_eq!(eval_in("=VLOOKUP(25,A1:C3,3,TRUE)", &r), Value::Number(2.5));
     assert_eq!(
         eval_in("=VLOOKUP(5,A1:C3,3,TRUE)", &r),
         Value::Error(ExcelError::Na)
     );
-    assert_eq!(
-        eval_in("=INDEX(A1:A3,2)", &r),
-        Value::Number(20.0)
-    );
+    assert_eq!(eval_in("=INDEX(A1:A3,2)", &r), Value::Number(20.0));
     assert_eq!(
         eval_in("=INDEX(A1:C3,2,2)", &r),
         Value::Text("Banane".into())
     );
-    assert_eq!(
-        eval_in("=MATCH(30,A1:A3,0)", &r),
-        Value::Number(3.0)
-    );
-    assert_eq!(
-        eval_in("=MATCH(25,A1:A3,1)", &r),
-        Value::Number(2.0)
-    );
+    assert_eq!(eval_in("=MATCH(30,A1:A3,0)", &r), Value::Number(3.0));
+    assert_eq!(eval_in("=MATCH(25,A1:A3,1)", &r), Value::Number(2.0));
     assert_eq!(
         eval_in("=CHOOSE(2,\"un\",\"deux\",\"trois\")", &r),
         Value::Text("deux".into())
@@ -314,7 +343,10 @@ fn multi_sheet_resolver() {
     let expr = parse_formula("Ventes!A1+A1").unwrap();
     assert_eq!(evaluate(&expr, &Multi), Value::Number(105.0));
     let expr = parse_formula("A1*2").unwrap();
-    assert_eq!(evaluate_in(&expr, &Multi, Some("Ventes")), Value::Number(200.0));
+    assert_eq!(
+        evaluate_in(&expr, &Multi, Some("Ventes")),
+        Value::Number(200.0)
+    );
     let expr = parse_formula("Inconnue!A1").unwrap();
     assert_eq!(evaluate(&expr, &Multi), Value::Error(ExcelError::Ref));
 }
@@ -325,5 +357,8 @@ fn unknown_functions_and_arity() {
     assert_eq!(eval_in("=NOPE(1)", &r), Value::Error(ExcelError::Name));
     assert_eq!(eval_in("=SQRT()", &r), Value::Error(ExcelError::Value));
     assert_eq!(eval_in("=IF(TRUE)", &r), Value::Error(ExcelError::Value));
-    assert_eq!(eval_in("=IF(TRUE,1,2,3)", &r), Value::Error(ExcelError::Value));
+    assert_eq!(
+        eval_in("=IF(TRUE,1,2,3)", &r),
+        Value::Error(ExcelError::Value)
+    );
 }

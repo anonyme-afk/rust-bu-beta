@@ -9,19 +9,8 @@ pub const EPOCH_JDN: i64 = 1_724_221;
 
 /// Noms des mois éthiopiens, indexés de 0 (Meskerem) à 12 (Pagume).
 pub const MONTH_NAMES: [&str; 13] = [
-    "Meskerem",
-    "Tikimt",
-    "Hidar",
-    "Tahsas",
-    "Tir",
-    "Yekatit",
-    "Megabit",
-    "Miazia",
-    "Ginbot",
-    "Sene",
-    "Hamle",
-    "Nehase",
-    "Pagume",
+    "Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit", "Miazia", "Ginbot",
+    "Sene", "Hamle", "Nehase", "Pagume",
 ];
 
 /// Jour julien du 1ᵉʳ Meskerem de l'année éthiopienne `year`.
@@ -96,7 +85,11 @@ pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
     }
     let day_of_year = jdn - new_year(year); // 0..=365
     if day_of_year < 360 {
-        (year, (day_of_year / 30 + 1) as u8, (day_of_year % 30 + 1) as u8)
+        (
+            year,
+            (day_of_year / 30 + 1) as u8,
+            (day_of_year % 30 + 1) as u8,
+        )
     } else {
         (year, 13, (day_of_year - 359) as u8)
     }
