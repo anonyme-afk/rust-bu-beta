@@ -182,7 +182,7 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
         "POWER" => finish((|| {
             let x = number(args, 0)?;
             let y = number(args, 1)?;
-            Ok(num(excel_pow(x, y)))
+            excel_pow(x, y).map(Value::Number)
         })()),
         "SQRT" => finish((|| {
             let x = number(args, 0)?;
@@ -266,7 +266,7 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
             if n < 0.0 || k < 0.0 || k > n {
                 return Err(ExcelError::Num);
             }
-            Ok(num(combin(n as u64, k as u64)))
+            combin_checked(n as u64, k as u64)
         })()),
         "PERMUT" => finish((|| {
             let n = number(args, 0)?.trunc();
@@ -275,9 +275,12 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
                 return Err(ExcelError::Num);
             }
             let mut acc = 1.0_f64;
-            let mut i = 0;
+            let mut i = 0_u64;
             while i < k as u64 {
                 acc *= (n - i as f64).max(1.0);
+                if !acc.is_finite() {
+                    return Err(ExcelError::Num);
+                }
                 i += 1;
             }
             Ok(num(acc))
@@ -435,7 +438,7 @@ pub(crate) fn call(name: &str, args: &[Operand]) -> Value {
             }
             let chars: Vec<char> = s.chars().collect();
             let start_idx = ((start - 1.0) as usize).min(chars.len());
-            let end_idx = (start_idx + count as usize).min(chars.len());
+            let end_idx = start_idx.saturating_add(count as usize).min(chars.len());
             let mut out: String = chars[..start_idx].iter().collect();
             out.push_str(&new);
             out.extend(chars[end_idx..].iter());
@@ -571,23 +574,37 @@ fn truncate_digits(x: f64, digits: i32) -> f64 {
     round_digits(x, digits, RoundMode::Down)
 }
 
-fn excel_pow(x: f64, y: f64) -> f64 {
+/// Puissance avec la sémantique Excel : `0^0` → `#NUM!`, `0^negatif` →
+/// `#DIV/0!`, base négative avec exposant fractionnaire → `#NUM!`.
+fn excel_pow(x: f64, y: f64) -> Result<f64, ExcelError> {
     if x == 0.0 && y < 0.0 {
-        return f64::NAN;
+        return Err(ExcelError::Div0);
+    }
+    if x == 0.0 && y == 0.0 {
+        return Err(ExcelError::Num);
     }
     if x < 0.0 && y.fract() != 0.0 {
-        return f64::NAN;
+        return Err(ExcelError::Num);
     }
-    x.powf(y)
+    let v = x.powf(y);
+    if v.is_finite() {
+        Ok(v)
+    } else {
+        Err(ExcelError::Num)
+    }
 }
 
-fn combin(n: u64, k: u64) -> f64 {
+fn combin_checked(n: u64, k: u64) -> Result<Value, ExcelError> {
     let k = k.min(n - k);
     let mut acc = 1.0_f64;
     for i in 0..k {
         acc = acc * (n - i) as f64 / (i + 1) as f64;
+        // Sortie anticipée : le coefficient dépasse la capacité d'un f64.
+        if !acc.is_finite() {
+            return Err(ExcelError::Num);
+        }
     }
-    acc
+    Ok(num(acc))
 }
 
 fn gcd_lcm(args: &[Operand], is_gcd: bool) -> Result<Value, ExcelError> {
@@ -615,7 +632,8 @@ fn gcd_lcm(args: &[Operand], is_gcd: bool) -> Result<Value, ExcelError> {
         } else if a == 0 {
             0
         } else {
-            acc.checked_div(a).map_or(0, |q| q * v)
+            let q = acc.checked_div(a).unwrap_or(0);
+            q.checked_mul(v).ok_or(ExcelError::Num)?
         };
     }
     Ok(Value::Number(acc as f64))

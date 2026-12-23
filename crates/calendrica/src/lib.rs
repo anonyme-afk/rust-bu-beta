@@ -187,13 +187,7 @@ impl Calendar {
         match self {
             Self::Gregorian => calendars::gregorian::days_in_month(year, month),
             Self::Julian => calendars::julian::days_in_month(year, month),
-            Self::IsoWeek => {
-                if month >= 1 && month <= calendars::iso_week::weeks_in_year(year) {
-                    Some(7)
-                } else {
-                    None
-                }
-            }
+            Self::IsoWeek => calendars::iso_week::days_in_month(year, month),
             Self::Hebrew => calendars::hebrew::days_in_month(year, month),
             Self::Islamic => calendars::islamic::days_in_month(year, month),
             Self::Persian => calendars::persian::days_in_month(year, month),
@@ -317,6 +311,17 @@ impl Calendar {
     /// Retourne [`CalendarError::JulianDayOutOfRange`] si la date obtenue
     /// sort de la plage d'années supportée.
     pub fn from_julian_day(self, jdn: i64) -> Result<Date, CalendarError> {
+        // Garde globale : la plage commune a tous les calendriers supportes
+        // est [-1 931 076, 6 027 899]. Tout JDN hors de cette marge est
+        // rejete avant les conversions internes.
+        const SAFE_MIN_JDN: i64 = -2_000_000;
+        const SAFE_MAX_JDN: i64 = 6_100_000;
+        if !(SAFE_MIN_JDN..=SAFE_MAX_JDN).contains(&jdn) {
+            return Err(CalendarError::JulianDayOutOfRange {
+                calendar: self,
+                julian_day: jdn,
+            });
+        }
         let (year, month, day) = match self {
             Self::Gregorian => calendars::gregorian::from_julian_day(jdn),
             Self::Julian => calendars::julian::from_julian_day(jdn),

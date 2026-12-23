@@ -88,7 +88,8 @@ pub fn gregorian_to_julian_day(year: i32, month: u32, day: u32) -> i64 {
 /// ```
 #[must_use]
 pub fn julian_day_to_gregorian(jdn: i64) -> (i32, u32, u32) {
-    let z = jdn - JULIAN_DAY_UNIX_EPOCH + 719_468;
+    // Arithmetique en i128 : aucune entree `i64` ne peut deborder.
+    let z = i128::from(jdn) - i128::from(JULIAN_DAY_UNIX_EPOCH) + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
     let doe = z - era * 146_097; // [0, 146096]
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365; // [0, 399]
@@ -97,8 +98,14 @@ pub fn julian_day_to_gregorian(jdn: i64) -> (i32, u32, u32) {
     let mp = (5 * doy + 2) / 153; // [0, 11]
     let d = doy - (153 * mp + 2) / 5 + 1; // [1, 31]
     let m = if mp < 10 { mp + 3 } else { mp - 9 }; // [1, 12]
-    let year = y + i64::from(m <= 2);
-    (year as i32, m as u32, d as u32)
+    let year = y + i128::from(m <= 2);
+    (clamp_i32(year), m as u32, d as u32)
+}
+
+/// Borne une valeur `i128` dans la plage `i32` (saturation).
+#[inline]
+fn clamp_i32(v: i128) -> i32 {
+    v.clamp(i128::from(i32::MIN), i128::from(i32::MAX)) as i32
 }
 
 /// Calcule le jour julien d'une date du calendrier **julien** (proleptique).
@@ -139,7 +146,7 @@ pub fn julian_to_julian_day(year: i32, month: u32, day: u32) -> i64 {
 /// ```
 #[must_use]
 pub fn julian_day_to_julian(jdn: i64) -> (i32, u32, u32) {
-    let z = jdn - 1_721_118;
+    let z = i128::from(jdn) - 1_721_118;
     let era = if z >= 0 { z } else { z - 1460 } / 1461;
     let doe = z - era * 1461; // [0, 1460]
     let yoe = (doe - doe / 1460) / 365; // [0, 3]
@@ -148,8 +155,8 @@ pub fn julian_day_to_julian(jdn: i64) -> (i32, u32, u32) {
     let mp = (5 * doy + 2) / 153; // [0, 11]
     let d = doy - (153 * mp + 2) / 5 + 1; // [1, 31]
     let m = if mp < 10 { mp + 3 } else { mp - 9 }; // [1, 12]
-    let year = y + i64::from(m <= 2);
-    (year as i32, m as u32, d as u32)
+    let year = y + i128::from(m <= 2);
+    (clamp_i32(year), m as u32, d as u32)
 }
 
 /// Numéro de jour ISO de la semaine pour un jour julien :

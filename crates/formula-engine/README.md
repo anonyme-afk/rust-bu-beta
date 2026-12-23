@@ -12,7 +12,7 @@ inactif), `ganit-core` 0.4.4 (880 téléchargements), `sheet-engine` 0.1.2
 `teburu-formula` 0.5.0 (parseur seul, 122 téléchargements).
 
 `formula-engine` fournit une chaîne complète : **lexer → parseur → AST →
-affichage canonique → évaluateur → 95 fonctions → dépendances → recalcul de
+affichage canonique → évaluateur → 105 fonctions → dépendances → recalcul de
 feuille avec tri topologique et détection de cycles**.
 
 ## Installation
@@ -83,7 +83,7 @@ assert_eq!(evaluate(&expr, &MyData), Value::Number(1042.0));
 | `ast` | `Expr`, `CellRef`, `Reference`, `Dependency`, affichage canonique |
 | `value` | `Value`, coercitions, comparaisons Excel, formatage des nombres |
 | `eval` | Évaluation sur un trait `Resolver` |
-| `functions` | Bibliothèque de 95 fonctions |
+| `functions` | Bibliothèque de 105 fonctions |
 | `sheet` | Feuille en mémoire, dépendances, tri topologique, cycles |
 
 ## Sémantique Excel
@@ -104,7 +104,7 @@ assert_eq!(evaluate(&expr, &MyData), Value::Number(1042.0));
   zéro.
 - **Paresse** : `IF`, `IFERROR`, `IFNA` n'évaluent que la branche choisie.
 
-## Fonctions (95)
+## Fonctions (105)
 
 - **Mathématiques (38)** : `ABS`, `SIGN`, `INT`, `TRUNC`, `ROUND`, `ROUNDUP`,
   `ROUNDDOWN`, `MROUND`, `CEILING`, `FLOOR`, `MOD`, `QUOTIENT`, `POWER`,

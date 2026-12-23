@@ -169,7 +169,7 @@ impl<'a> Evaluator<'a> {
                     BinaryOp::Pow => {
                         if a == 0.0 && b < 0.0 {
                             Value::Error(ExcelError::Div0)
-                        } else if a < 0.0 && b.fract() != 0.0 {
+                        } else if (a == 0.0 && b == 0.0) || (a < 0.0 && b.fract() != 0.0) {
                             Value::Error(ExcelError::Num)
                         } else {
                             finite(a.powf(b))

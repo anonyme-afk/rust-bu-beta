@@ -21,6 +21,12 @@ pub mod iso_week;
 pub mod julian;
 pub mod persian;
 
+/// Borne une valeur `i128` dans la plage `i32` (saturation).
+#[inline]
+pub(crate) fn clamp_i32(v: i128) -> i32 {
+    v.clamp(i128::from(i32::MIN), i128::from(i32::MAX)) as i32
+}
+
 /// Convertit un numéro de mois (1-based) en index de tableau, ou `None`.
 #[inline]
 pub(crate) fn month_index(month: u8) -> Option<usize> {

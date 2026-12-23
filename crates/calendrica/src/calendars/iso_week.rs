@@ -28,7 +28,7 @@ pub fn to_julian_day(year: i32, week: u8, weekday: u8) -> i64 {
 pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
     let weekday = i64::from(iso_weekday_from_julian_day(jdn));
     // Le jeudi de la semaine détermine l'année ISO.
-    let thursday = jdn + (4 - weekday);
+    let thursday = jdn.saturating_add(4 - weekday);
     let (iso_year, _, _) = julian_day_to_gregorian(thursday);
     let jan1 = gregorian_to_julian_day(iso_year, 1, 1);
     let day_of_year = thursday - jan1; // 0-based
@@ -51,11 +51,11 @@ pub fn has_53_weeks(year: i32) -> bool {
     weeks_in_year(year) == 53
 }
 
-/// Nombre de jours d'une semaine ISO (toujours 7).
-#[inline]
+/// Nombre de jours d'une semaine ISO (toujours 7), ou `None` si la semaine
+/// n'existe pas dans l'annee ISO (`week > 52` pour une annee a 52 semaines).
 #[must_use]
-pub fn days_in_month(_year: i32, week: u8) -> Option<u8> {
-    if (1..=53).contains(&week) {
+pub fn days_in_month(year: i32, week: u8) -> Option<u8> {
+    if week >= 1 && week <= weeks_in_year(year) {
         Some(7)
     } else {
         None

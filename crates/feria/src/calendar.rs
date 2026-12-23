@@ -299,26 +299,46 @@ impl HolidayCalendar {
     /// ```
     #[must_use]
     pub fn business_days_between(&self, start: Date, end: Date) -> i64 {
+        // Les dates hors plage supportee sont ramenees aux bornes : le
+        // calcul reste total et borne (au plus ~918 000 jours).
+        let start = clamp_to_supported(start);
+        let end = clamp_to_supported(end);
         if start == end {
             return 0;
         }
         if end < start {
             return -self.business_days_between(end, start);
         }
-        let mut count = 0_i64;
-        let mut d = start.next_day();
-        while d <= end {
-            if self.is_business_day(d) {
-                count += 1;
+        // 1) Jours de semaine dans l'intervalle (start, end].
+        let days = end.to_julian_day() - start.to_julian_day();
+        let full_weeks = days / 7;
+        let remainder = days % 7;
+        let mut weekdays = full_weeks * 5;
+        let mut weekday = start.weekday();
+        for _ in 0..remainder {
+            weekday = weekday.next();
+            if !weekday.is_weekend() {
+                weekdays += 1;
             }
-            d = d.next_day();
         }
-        count
+        // 2) On retire les jours feries tombes un jour de semaine (une seule
+        //    fois par date, meme si deux feries partagent la meme date).
+        let mut holiday_dates: Vec<Date> = self
+            .holidays_between(start, end)
+            .into_iter()
+            .map(|h| h.date)
+            .filter(|d| *d > start && !d.weekday().is_weekend())
+            .collect();
+        holiday_dates.sort_unstable();
+        holiday_dates.dedup();
+        weekdays - holiday_dates.len() as i64
     }
 
     /// Jours fériés observés dans l'intervalle fermé `[start, end]`.
     #[must_use]
     pub fn holidays_between(&self, start: Date, end: Date) -> Vec<Holiday> {
+        let start = clamp_to_supported(start);
+        let end = clamp_to_supported(end);
         if end < start {
             return Vec::new();
         }
@@ -332,6 +352,19 @@ impl HolidayCalendar {
         }
         out.sort_by(|a, b| (a.date, &a.name).cmp(&(b.date, &b.name)));
         out
+    }
+}
+
+/// Ramene une date dans la plage supportee `[1583-01-01, 4099-12-31]`.
+fn clamp_to_supported(date: Date) -> Date {
+    let min = Date::new(MIN_YEAR, 1, 1);
+    let max = Date::new(MAX_YEAR, 12, 31);
+    if date < min {
+        min
+    } else if date > max {
+        max
+    } else {
+        date
     }
 }
 

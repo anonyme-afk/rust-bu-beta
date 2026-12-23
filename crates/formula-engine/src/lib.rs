@@ -60,24 +60,24 @@
 //! - **`IF` / `IFERROR` / `IFNA`** sont paresseux : seule la branche choisie
 //!   est évaluée.
 //!
-//! ## Fonctions supportées (95)
+//! ## Fonctions supportées (105)
 //!
-//! - **Mathématiques** : `ABS`, `SIGN`, `INT`, `TRUNC`, `ROUND`, `ROUNDUP`,
+//! - **Mathématiques (38)** : `ABS`, `SIGN`, `INT`, `TRUNC`, `ROUND`, `ROUNDUP`,
 //!   `ROUNDDOWN`, `MROUND`, `CEILING`, `FLOOR`, `MOD`, `QUOTIENT`, `POWER`,
 //!   `SQRT`, `EXP`, `LN`, `LOG10`, `LOG`, `SIN`, `COS`, `TAN`, `ASIN`,
 //!   `ACOS`, `ATAN`, `ATAN2`, `SINH`, `COSH`, `TANH`, `DEGREES`, `RADIANS`,
 //!   `PI`, `FACT`, `COMBIN`, `PERMUT`, `GCD`, `LCM`, `PRODUCT`, `SUMSQ`.
-//! - **Statistiques** : `SUM`, `AVERAGE`, `COUNT`, `COUNTA`, `COUNTBLANK`,
+//! - **Statistiques (18)** : `SUM`, `AVERAGE`, `COUNT`, `COUNTA`, `COUNTBLANK`,
 //!   `MIN`, `MAX`, `MEDIAN`, `STDEV`, `STDEV.S`, `STDEVP`, `STDEV.P`, `VAR`,
 //!   `VAR.S`, `VARP`, `VAR.P`, `LARGE`, `SMALL`.
-//! - **Logique** : `IF`, `IFERROR`, `IFNA`, `AND`, `OR`, `NOT`, `XOR`,
+//! - **Logique (11)** : `IF`, `IFERROR`, `IFNA`, `AND`, `OR`, `NOT`, `XOR`,
 //!   `TRUE`, `FALSE`, `IFS`, `SWITCH`.
-//! - **Texte** : `LEN`, `LEFT`, `RIGHT`, `MID`, `FIND`, `SEARCH`, `SUBSTITUTE`,
+//! - **Texte (22)** : `LEN`, `LEFT`, `RIGHT`, `MID`, `FIND`, `SEARCH`, `SUBSTITUTE`,
 //!   `REPLACE`, `UPPER`, `LOWER`, `PROPER`, `TRIM`, `CLEAN`, `CONCAT`,
 //!   `CONCATENATE`, `TEXTJOIN`, `EXACT`, `REPT`, `CHAR`, `CODE`, `VALUE`, `T`.
-//! - **Information** : `ISBLANK`, `ISERROR`, `ISERR`, `ISNA`, `ISNUMBER`,
+//! - **Information (9)** : `ISBLANK`, `ISERROR`, `ISERR`, `ISNA`, `ISNUMBER`,
 //!   `ISTEXT`, `ISLOGICAL`, `N`, `NA`.
-//! - **Recherche** : `VLOOKUP`, `HLOOKUP`, `INDEX`, `MATCH`, `CHOOSE`,
+//! - **Recherche (7)** : `VLOOKUP`, `HLOOKUP`, `INDEX`, `MATCH`, `CHOOSE`,
 //!   `ROWS`, `COLUMNS`.
 //!
 //! ## Limites connues (v0.1.0)
@@ -108,6 +108,120 @@ pub mod parser;
 pub mod resolver;
 pub mod sheet;
 pub mod value;
+
+/// Liste triée des 105 fonctions supportées par le moteur (noms canoniques
+/// en majuscules, alias compris : `STDEV`/`STDEV.S`, `CONCAT`/`CONCATENATE`,
+/// `VAR`/`VAR.S`, etc.).
+///
+/// Toute fonction de cette liste est reconnue par l'évaluateur ; un nom
+/// absent retourne `#NAME?`.
+pub const FUNCTIONS: [&str; 105] = [
+    "ABS",
+    "ACOS",
+    "AND",
+    "ASIN",
+    "ATAN",
+    "ATAN2",
+    "AVERAGE",
+    "CEILING",
+    "CHAR",
+    "CHOOSE",
+    "CLEAN",
+    "CODE",
+    "COLUMNS",
+    "COMBIN",
+    "CONCAT",
+    "CONCATENATE",
+    "COS",
+    "COSH",
+    "COUNT",
+    "COUNTA",
+    "COUNTBLANK",
+    "DEGREES",
+    "EXACT",
+    "EXP",
+    "FACT",
+    "FALSE",
+    "FIND",
+    "FLOOR",
+    "GCD",
+    "HLOOKUP",
+    "IF",
+    "IFERROR",
+    "IFNA",
+    "IFS",
+    "INDEX",
+    "INT",
+    "ISBLANK",
+    "ISERR",
+    "ISERROR",
+    "ISLOGICAL",
+    "ISNA",
+    "ISNUMBER",
+    "ISTEXT",
+    "LARGE",
+    "LCM",
+    "LEFT",
+    "LEN",
+    "LN",
+    "LOG",
+    "LOG10",
+    "LOWER",
+    "MATCH",
+    "MAX",
+    "MEDIAN",
+    "MID",
+    "MIN",
+    "MOD",
+    "MROUND",
+    "N",
+    "NA",
+    "NOT",
+    "OR",
+    "PERMUT",
+    "PI",
+    "POWER",
+    "PRODUCT",
+    "PROPER",
+    "QUOTIENT",
+    "RADIANS",
+    "REPLACE",
+    "REPT",
+    "RIGHT",
+    "ROUND",
+    "ROUNDDOWN",
+    "ROUNDUP",
+    "ROWS",
+    "SEARCH",
+    "SIGN",
+    "SIN",
+    "SINH",
+    "SMALL",
+    "SQRT",
+    "STDEV",
+    "STDEV.P",
+    "STDEV.S",
+    "STDEVP",
+    "SUBSTITUTE",
+    "SUM",
+    "SUMSQ",
+    "SWITCH",
+    "T",
+    "TAN",
+    "TANH",
+    "TEXTJOIN",
+    "TRIM",
+    "TRUE",
+    "TRUNC",
+    "UPPER",
+    "VALUE",
+    "VAR",
+    "VAR.P",
+    "VAR.S",
+    "VARP",
+    "VLOOKUP",
+    "XOR",
+];
 
 pub use ast::{BinaryOp, CellRef, Dependency, Expr, Reference, UnaryOp};
 pub use error::{ExcelError, FormulaError, LexError, ParseError};

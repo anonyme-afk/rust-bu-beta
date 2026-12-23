@@ -32,13 +32,13 @@ pub const MONTH_NAMES: [&str; 12] = [
 #[inline]
 #[must_use]
 pub fn is_leap_year(year: i32) -> bool {
-    gregorian_is_leap_year(year + 78)
+    gregorian_is_leap_year(year.saturating_add(78))
 }
 
 /// Jour julien du 1ᵉʳ Chaitra de l'année Saka `year`.
 #[must_use]
 pub fn new_year(year: i32) -> i64 {
-    let gregorian_year = year + 78;
+    let gregorian_year = year.saturating_add(78);
     if gregorian_is_leap_year(gregorian_year) {
         gregorian_to_julian_day(gregorian_year, 3, 21)
     } else {
@@ -109,8 +109,8 @@ pub fn to_julian_day(year: i32, month: u8, day: u8) -> i64 {
 #[must_use]
 pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
     let (gregorian_year, _, _) = julian_day_to_gregorian(jdn);
-    let mut year = gregorian_year - 78;
-    if jdn < new_year(year) {
+    let mut year = gregorian_year.saturating_sub(78);
+    if year > i32::MIN && jdn < new_year(year) {
         year -= 1;
     }
     let mut remaining = jdn - new_year(year);

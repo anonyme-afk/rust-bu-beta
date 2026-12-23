@@ -225,9 +225,12 @@ impl Date {
     }
 
     /// Construit une date depuis un jour julien.
+    ///
+    /// L'arithmétique est effectuée en `i128` et l'année est saturée dans la
+    /// plage `i32` : aucune valeur `i64` ne provoque de débordement.
     #[must_use]
     pub fn from_julian_day(jdn: i64) -> Self {
-        let z = jdn - 2_440_588 + 719_468;
+        let z = i128::from(jdn) - 2_440_588 + 719_468;
         let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
         let doe = z - era * 146_097;
         let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
@@ -236,7 +239,7 @@ impl Date {
         let mp = (5 * doy + 2) / 153;
         let d = doy - (153 * mp + 2) / 5 + 1;
         let m = if mp < 10 { mp + 3 } else { mp - 9 };
-        let year = y + i64::from(m <= 2);
+        let year = (y + i128::from(m <= 2)).clamp(i128::from(i32::MIN), i128::from(i32::MAX));
         Self {
             year: year as i32,
             month: m as u8,
@@ -264,10 +267,13 @@ impl Date {
         Self::from_julian_day(self.to_julian_day() - 1)
     }
 
-    /// Ajoute `days` jours (négatif pour reculer).
+    /// Ajoute `days` jours (négatif pour reculer), avec saturation : aucun
+    /// débordement n'est possible, même pour `i64::MIN` ou `i64::MAX`.
     #[must_use]
     pub fn add_days(self, days: i64) -> Self {
-        Self::from_julian_day(self.to_julian_day() + days)
+        let target = i128::from(self.to_julian_day()) + i128::from(days);
+        let clamped = target.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
+        Self::from_julian_day(clamped)
     }
 
     /// Nombre de jours écoulés de `other` à `self` (`self - other`).

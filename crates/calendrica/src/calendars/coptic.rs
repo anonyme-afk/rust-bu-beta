@@ -4,6 +4,8 @@
 //! Époque : 1ᵉʳ Tout de l'an 1 = 29 août 284 (julien), JDN 1 825 030.
 //! Les années bissextiles sont celles dont le reste modulo 4 vaut 3.
 
+use crate::calendars::clamp_i32;
+
 /// Jour julien du 1ᵉʳ Tout de l'an 1.
 pub const EPOCH_JDN: i64 = 1_825_030;
 
@@ -87,11 +89,11 @@ pub fn to_julian_day(year: i32, month: u8, day: u8) -> i64 {
 /// Convertit un jour julien en date copte.
 #[must_use]
 pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
-    let mut year = ((jdn - EPOCH_JDN) / 365 + 1) as i32;
-    while new_year(year + 1) <= jdn {
+    let mut year = clamp_i32((i128::from(jdn) - i128::from(EPOCH_JDN)) / 365 + 1);
+    while year < i32::MAX && new_year(year + 1) <= jdn {
         year += 1;
     }
-    while new_year(year) > jdn {
+    while year > i32::MIN && new_year(year) > jdn {
         year -= 1;
     }
     let day_of_year = jdn - new_year(year); // 0..=365

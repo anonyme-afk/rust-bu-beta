@@ -8,6 +8,8 @@
 //! L'année civile commence le 1ᵉʳ Tishri (mois 7). Les années embolismiques
 //! (7 années sur 19) comptent 13 mois.
 
+use crate::calendars::clamp_i32;
+
 /// Jour julien du 1ᵉʳ Tishri de l'an 1.
 pub const EPOCH_JDN: i64 = 347_998;
 
@@ -56,7 +58,7 @@ pub fn new_year(year: i32) -> i64 {
 /// Nombre de jours de l'année hébraïque (353 à 385).
 #[must_use]
 pub fn days_in_year(year: i32) -> u16 {
-    (new_year(year + 1) - new_year(year)) as u16
+    (new_year(year.saturating_add(1)) - new_year(year)) as u16
 }
 
 /// Vrai si l'année hébraïque est embolismique (13 mois).
@@ -144,11 +146,11 @@ pub fn to_julian_day(year: i32, month: u8, day: u8) -> i64 {
 /// Convertit un jour julien en date hébraïque.
 #[must_use]
 pub fn from_julian_day(jdn: i64) -> (i32, u8, u8) {
-    let mut year = ((jdn - EPOCH_JDN) / 365 + 1) as i32;
-    while new_year(year + 1) <= jdn {
+    let mut year = clamp_i32((i128::from(jdn) - i128::from(EPOCH_JDN)) / 365 + 1);
+    while year < i32::MAX && new_year(year + 1) <= jdn {
         year += 1;
     }
-    while new_year(year) > jdn {
+    while year > i32::MIN && new_year(year) > jdn {
         year -= 1;
     }
     let mut remaining = jdn - new_year(year);

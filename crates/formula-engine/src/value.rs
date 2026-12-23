@@ -150,6 +150,39 @@ pub fn format_number(n: f64) -> String {
     format!("{n}")
 }
 
+/// Valide et retire les virgules de milliers d'une partie entière.
+/// Accepte `1,234`, `12,345,678`, `+1,000`, `-1,000` ; rejette `1,5`,
+/// `12,34`, `,5`, `1,` et `1,,000`.
+fn strip_thousands(s: &str) -> Option<String> {
+    let (sign, rest) = if let Some(r) = s.strip_prefix('-') {
+        ("-", r)
+    } else if let Some(r) = s.strip_prefix('+') {
+        ("+", r)
+    } else {
+        ("", s)
+    };
+    let mut parts = rest.split(',');
+    let first = parts.next()?;
+    if first.is_empty() || first.len() > 3 || !first.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let mut out = String::from(sign);
+    out.push_str(first);
+    let mut groups = 0;
+    for part in parts {
+        groups += 1;
+        if part.len() != 3 || !part.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        out.push_str(part);
+    }
+    if groups == 0 {
+        None
+    } else {
+        Some(out)
+    }
+}
+
 /// Analyse un nombre écrit en texte (supporte le signe, l'exposant et le
 /// suffixe `%`).
 #[must_use]
@@ -162,17 +195,21 @@ pub fn parse_number(text: &str) -> Option<f64> {
         Some(rest) => (rest.trim(), true),
         None => (t, false),
     };
-    // Virgules de milliers à l'anglo-saxonne : « 1,234.5 ».
-    let cleaned: String = if body.contains(',') && !body.contains('.') {
-        body.chars().filter(|&c| c != ',').collect()
-    } else if body.contains(',') && body.contains('.') {
-        // « 1,234.5 » : on retire les virgules si elles précèdent le point.
-        let dot = body.find('.')?;
-        let (int_part, frac_part) = body.split_at(dot);
-        if int_part.contains(',') {
-            format!("{}{}", int_part.replace(',', ""), frac_part)
+    // Virgules de milliers à l'anglo-saxonne : uniquement si le groupement
+    // est valide (« 1,234.5 », « 12,345,678 »). « 1,5 » ou « 12,34 » sont
+    // rejetés au lieu d'être silencieusement transformés en 15 ou 1234.
+    let cleaned: String = if body.contains(',') {
+        if let Some((int_part, frac_part)) = body.split_once('.') {
+            if frac_part.is_empty()
+                || frac_part.contains(',')
+                || !frac_part.bytes().all(|b| b.is_ascii_digit())
+            {
+                return None;
+            }
+            let int_clean = strip_thousands(int_part)?;
+            format!("{int_clean}.{frac_part}")
         } else {
-            body.to_string()
+            strip_thousands(body)?
         }
     } else {
         body.to_string()

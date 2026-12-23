@@ -43,6 +43,7 @@ pub fn parse_formula(input: &str) -> Result<Expr, FormulaError> {
         tokens,
         pos: 0,
         input_len: input.len(),
+        depth: 0,
     };
     if parser.at_end() {
         return Err(parser.error("formule vide"));
@@ -54,10 +55,17 @@ pub fn parse_formula(input: &str) -> Result<Expr, FormulaError> {
     Ok(expr)
 }
 
+/// Profondeur maximale d'imbrication (parenthèses, appels, opérateurs
+/// unaires chaînés). Au-delà, la formule est rejetée proprement au lieu de
+/// provoquer un débordement de pile. La valeur de 64 correspond à la limite
+/// documentée par Excel pour l'imbrication des fonctions.
+const MAX_DEPTH: u32 = 64;
+
 struct Parser {
     tokens: Vec<Token>,
     pos: usize,
     input_len: usize,
+    depth: u32,
 }
 
 impl Parser {
@@ -192,6 +200,16 @@ impl Parser {
     }
 
     fn parse_unary(&mut self) -> Result<Expr, FormulaError> {
+        self.depth += 1;
+        if self.depth > MAX_DEPTH {
+            return Err(self.error("expression trop imbriquée"));
+        }
+        let result = self.parse_unary_inner();
+        self.depth -= 1;
+        result
+    }
+
+    fn parse_unary_inner(&mut self) -> Result<Expr, FormulaError> {
         match self.peek_punct() {
             Some(Punct::Plus) => {
                 self.pos += 1;
