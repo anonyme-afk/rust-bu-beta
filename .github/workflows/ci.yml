@@ -44,6 +44,26 @@ jobs:
       - name: Build calendrica without std
         run: cargo build -p calendrica --no-default-features
 
+  ffi:
+    name: Interfaces C (FFI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build FFI libraries
+        run: cargo build -p feria-capi -p formula-engine-capi --release --locked
+      - name: Test FFI crates (Rust side)
+        run: cargo test -p feria-capi -p formula-engine-capi --locked
+      - name: Compile and run feria C smoke test
+        run: |
+          cc crates/feria-capi/examples/smoke.c -Icrates/feria-capi/include              target/release/libferia_capi.a -lm -ldl -lpthread -o /tmp/feria_smoke
+          /tmp/feria_smoke
+      - name: Compile and run formula-engine C smoke test
+        run: |
+          cc crates/formula-engine-capi/examples/smoke.c -Icrates/formula-engine-capi/include              target/release/libformula_engine_capi.a -lm -ldl -lpthread -o /tmp/formula_smoke
+          /tmp/formula_smoke
+
   audit:
     name: Audit de sécurité (RustSec)
     runs-on: ubuntu-latest

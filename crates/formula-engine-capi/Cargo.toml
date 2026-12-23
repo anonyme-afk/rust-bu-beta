@@ -1,0 +1,27 @@
+[package]
+name = "formula-engine-capi"
+version = "0.1.0"
+description = "Interface C stable (FFI) pour formula-engine : feuille de calcul, formules Excel, recalcul."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["excel", "formula", "ffi", "c-api", "spreadsheet"]
+categories = ["parser-implementations", "api-bindings"]
+readme = "README.md"
+publish = false
+
+[lib]
+name = "formula_engine_capi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+formula-engine = { path = "../formula-engine", version = "0.1.0" }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

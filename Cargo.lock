@@ -156,12 +156,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "feria-capi"
+version = "0.1.0"
+dependencies = [
+ "feria",
+]
+
+[[package]]
 name = "formula-engine"
 version = "0.1.0"
 dependencies = [
  "criterion",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "formula-engine-capi"
+version = "0.1.0"
+dependencies = [
+ "formula-engine",
 ]
 
 [[package]]

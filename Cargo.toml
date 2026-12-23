@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/calendrica", "crates/feria", "crates/formula-engine"]
+members = [
+    "crates/calendrica",
+    "crates/feria",
+    "crates/formula-engine",
+    "crates/feria-capi",
+    "crates/formula-engine-capi",
+]
 
 [workspace.package]
 edition = "2021"
