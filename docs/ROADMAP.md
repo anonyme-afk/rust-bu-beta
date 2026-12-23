@@ -8,7 +8,9 @@
 | Crate | Périmètre v0.1.0 | Limites connues |
 |---|---|---|
 | `feria` | Moteur de règles, Pâques grégorienne, reports, France, Allemagne (national), États-Unis (fédéral), Royaume-Uni (Angleterre & Pays de Galles), Canada (fédéral), Espagne, Italie, Belgique, Japon, jours ouvrés, règles personnalisées | Couverture régionale partielle ; pas encore d'export iCalendar ; pas de cache par année |
-| `formula-engine` | Lexer, parseur, AST, affichage canonique, évaluateur, 90+ fonctions, erreurs Excel, plages, références de feuille, dépendances, recalcul topologique, détection de cycles | Pas de tableaux dynamiques, pas de références 3D, pas de macros, pas de fonctions financières avancées ni de dates sérielles complètes |
+| `formula-engine` | Lexer, parseur, AST, affichage canonique, évaluateur, 105 fonctions, erreurs Excel, plages, références de feuille, dépendances, recalcul topologique, détection de cycles, profondeur limitée à 64 | Pas de tableaux dynamiques, pas de références 3D, pas de macros, pas de fonctions financières avancées ni de dates sérielles complètes |
+| `feria-capi` | Interface C : création par pays, fériés, jours ouvrés, ajout/comptage, noms de fériés, codes de statut | `publish = false` jusqu'à publication de `feria` |
+| `formula-engine-capi` | Interface C : feuille, valeurs, formules, recalcul, lecture typée (nombre, texte, booléen, erreur) | `publish = false` jusqu'à publication de `formula-engine` |
 | `calendrica` | Grégorien, julien, ISO 8601 (semaine), hébreu, hégirien tabulaire, persan algorithmique, copte, éthiopien, indien national, républicain français, jour julien, arithmétique de dates | Bornes de validité documentées ; pas de calendriers chinois, mayas, balinais |
 
 ## 2. Prochaines étapes priorisées
@@ -39,20 +41,20 @@
 
 ### P2 — Nouvelles lacunes identifiées
 
-4. **Client météo typé** — Open-Meteo (pas de clé requise) : prévisions,
+5. **Client météo typé** — Open-Meteo (pas de clé requise) : prévisions,
    historique, qualité de l'air ; sérialisation `serde` ; taux de rafraîchissement.
-5. **Analyse d'adresses postales** — nécessite des données sous licence
+6. **Analyse d'adresses postales** — nécessite des données sous licence
    (libpostal, GeoNames, OSM) ; à n'entreprendre qu'avec une stratégie claire
    de licences et de taille de paquet.
-6. **Moteur de recalcul de classeur complet** — au-dessus de
+7. **Moteur de recalcul de classeur complet** — au-dessus de
    `formula-engine` : lecture XLSX (`calamine`), recalcul, écriture
    (`rust_xlsxwriter`).
 
 ### P3 — Recherche
 
-7. **POS tagging statistique** — nécessite des corpus libres (Universal
+8. **POS tagging statistique** — nécessite des corpus libres (Universal
    Dependencies, licence CC BY-SA) et un format de modèle documenté.
-8. **OCR pur Rust** — coût élevé, modèles lourds ; `leptess` reste la
+9. **OCR pur Rust** — coût élevé, modèles lourds ; `leptess` reste la
    référence.
 
 ## 3. Processus de contribution

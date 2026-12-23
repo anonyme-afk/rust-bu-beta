@@ -39,6 +39,8 @@ priorisation dans [`docs/INVENTORY.md`](docs/INVENTORY.md).
 | [`feria`](crates/feria) | Jours fériés, jours ouvrés, calendriers d'entreprise | Moteur de règles déclaratif, calcul de Pâques, reports, plusieurs pays, règles personnalisées |
 | [`formula-engine`](crates/formula-engine) | Moteur de formules de tableur | Lexer, parseur, AST, affichage canonique, évaluateur, 80+ fonctions, erreurs Excel, graphe de dépendances et recalcul |
 | [`calendrica`](crates/calendrica) | Arithmétique multi-calendriers | Grégorien, julien, ISO semaine, hébreu, hégirien tabulaire, persan, copte, éthiopien, indien national, républicain français, jour julien |
+| [`feria-capi`](crates/feria-capi) | Interface C (FFI) de `feria` | En-tête `feria.h`, type opaque, codes de statut, `catch_unwind` |
+| [`formula-engine-capi`](crates/formula-engine-capi) | Interface C (FFI) de `formula-engine` | En-tête `formula_engine.h`, feuille, formules, erreurs Excel, `catch_unwind` |
 
 Chaque crate possède son propre README (installation, exemples, couverture,
 limites documentées), sa documentation API (`cargo doc`), ses tests et ses
@@ -50,11 +52,14 @@ benchmarks.
 |---|---|
 | `cargo fmt --all -- --check` | OK |
 | `cargo clippy --workspace --all-targets --all-features -- -D warnings` | 0 avertissement |
-| `cargo test --workspace --all-features` | **161 tests réussis, 0 échec** |
+| `cargo test --workspace --all-features` | **204 tests réussis, 0 échec** |
 | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps` | OK |
 | `cargo build -p calendrica --no-default-features` | OK (`no_std`) |
 | `cargo audit` (RustSec, 1 689 avis) | 0 vulnérabilité |
 | Benchmarks Criterion | exécutés pour les 3 crates (voir `docs/VERIFICATION.md`) |
+| CI GitHub Actions (`bcc5f56`) | **6/6 jobs verts** : Ubuntu, Windows, macOS, no_std, FFI, RustSec |
+| `cargo package` + `cargo publish --dry-run` | OK pour les 3 bibliothèques (licences incluses) |
+| Exemples C (clang 21) | compilés et exécutés : `feria-capi smoke: OK`, `formula-engine-capi smoke: OK` |
 
 Détail complet, y compris les limites et ce qui n'a pas encore été vérifié :
 [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
@@ -76,9 +81,12 @@ Détail complet, y compris les limites et ce qui n'a pas encore été vérifié 
 ├── crates/
 │   ├── feria/              # jours fériés & jours ouvrés
 │   ├── formula-engine/     # moteur de formules de tableur
-│   └── calendrica/         # arithmétique multi-calendriers
+│   ├── calendrica/         # arithmétique multi-calendriers
+│   ├── feria-capi/         # interface C de feria
+│   └── formula-engine-capi/# interface C de formula-engine
 ├── docs/
 │   ├── AUDIT.md            # phase 1 — audit de l'écosystème
+│   ├── AUDIT_EXTENDED.md   # audit complémentaire (14 domaines)
 │   ├── INVENTORY.md        # phase 2 — inventaire & priorisation
 │   ├── DECISIONS.md        # journal des décisions d'architecture
 │   ├── VERIFICATION.md     # rapport de vérification (phase 4)

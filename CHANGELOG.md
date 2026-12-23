@@ -24,5 +24,24 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le
 - Crate `formula-engine` 0.1.0 : lexer, parseur, AST, évaluateur, 95
   fonctions, feuille avec recalcul et détection de cycles.
 - CI GitHub Actions multi-plateforme (Linux, Windows, macOS), job `no_std`,
-  job `cargo audit`.
-- Licences MIT et Apache-2.0.
+  job `cargo audit`, job `Interfaces C (FFI)`.
+- Licences MIT et Apache-2.0 (copiées dans chaque crate publié).
+
+### Corrigé (audit indépendant)
+
+- `calendrica` : débordements sur JDN extrêmes (arithmétique `i128`, garde de
+  plage, bornes de boucles), semaine 53 ISO selon l'année.
+- `feria` : débordements de dates extrêmes, `business_days_between` réécrit
+  en O(années) (~275× plus rapide), bornage des intervalles.
+- `formula-engine` : `0^0` → `#NUM!`, `POWER(0,-1)` → `#DIV/0!`,
+  `COMBIN`/`PERMUT`/`LCM`/`REPLACE` protégés des débordements, validation
+  stricte des séparateurs de milliers, profondeur de parseur limitée à 64,
+  catalogue public `FUNCTIONS` de 105 fonctions (le décompte de 95 était faux).
+
+### Ajouté (durcissement et FFI)
+
+- 43 tests supplémentaires (204 au total) : propriétés, différentiels,
+  cas limites, aller-retour AST/texte sur 3 000 expressions générées.
+- `feria-capi` et `formula-engine-capi` : interfaces C (en-têtes, exemples
+  C, tests Rust, job CI dédié).
+- `docs/AUDIT_EXTENDED.md`, `docs/VERIFICATION.md` actualisé.

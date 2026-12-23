@@ -14,6 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macos-26 : pool disponible ; macos-latest/macos-15-intel restaient
+        # en file puis étaient annulés faute de runner (23/12/2026).
         os: [ubuntu-latest, windows-latest, macos-26]
     runs-on: ${{ matrix.os }}
     steps:

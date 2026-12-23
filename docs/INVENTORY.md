@@ -106,13 +106,21 @@
 ## 4. Inventaire actualisé des bibliothèques réalisées
 
 | Crate | Version | Rôle | Tests | État |
-|---|---|---|---|---|
-| `calendrica` | 0.1.0 | Arithmétique multi-calendriers (10 calendriers + JDN) | 36 | Vérifié — voir `docs/VERIFICATION.md` |
-| `feria` | 0.1.0 | Jours fériés & jours ouvrés multi-pays (7 pays + Alsace-Moselle) | 49 | Vérifié — voir `docs/VERIFICATION.md` |
-| `formula-engine` | 0.1.0 | Moteur de formules de tableur (95 fonctions, recalcul) | 76 | Vérifié — voir `docs/VERIFICATION.md` |
+|---|---|---|---:|---|
+| `calendrica` | 0.1.0 | Arithmétique multi-calendriers (10 calendriers + JDN) | 49 | Vérifié, durci, `cargo package` + `publish --dry-run` OK |
+| `feria` | 0.1.0 | Jours fériés & jours ouvrés multi-pays (7 pays + Alsace-Moselle) | 59 | Vérifié, durci, `cargo package` + `publish --dry-run` OK |
+| `formula-engine` | 0.1.0 | Moteur de formules de tableur (105 fonctions, recalcul) | 86 | Vérifié, durci, `cargo package` + `publish --dry-run` OK |
+| `feria-capi` | 0.1.0 | Interface C (FFI) de `feria` | 5 + smoke C | Vérifié (clang, CI), `publish = false` |
+| `formula-engine-capi` | 0.1.0 | Interface C (FFI) de `formula-engine` | 5 + smoke C | Vérifié (clang, CI), `publish = false` |
 
-**Total : 161 tests réussis, clippy et rustfmt propres, doc `-D warnings`
-propre, `cargo audit` : 0 vulnérabilité.**
+**Total : 204 tests réussis, clippy et rustfmt propres, doc `-D warnings`
+propre, `cargo audit` : 0 vulnérabilité, 2 exemples C compilés et exécutés,
+CI GitHub Actions 6/6 jobs verts (Ubuntu, Windows, macOS, no_std, FFI,
+RustSec).**
+
+Détails, correctifs issus de l'audit indépendant et résultats de packaging :
+`docs/VERIFICATION.md`. Audit étendu (14 domaines supplémentaires) :
+`docs/AUDIT_EXTENDED.md`.
 
 ### Lacunes restantes (voir `docs/ROADMAP.md`)
 
@@ -121,7 +129,7 @@ propre, `cargo audit` : 0 vulnérabilité.**
 | P1 | `feria` : 12 pays supplémentaires + subdivisions régionales | À faire |
 | P1 | `formula-engine` : dates sérielles, fonctions financières, `XLOOKUP`, tableaux constants | À faire |
 | P1 | `calendrica` : calendriers chinois, maya, formatage localisé | À faire |
-| P1 | Couches FFI C (`feria-capi`, `formula-engine-capi`) | Proposé, non implémenté |
+| ~~P1~~ | ~~Couches FFI C (`feria-capi`, `formula-engine-capi`)~~ | **Fait (v0.1.0)** |
 | P2 | Client météo typé (Open-Meteo) | À faire |
 | P2 | Analyse d'adresses postales internationales | Nécessite décision sur les données sous licence |
 | P3 | POS tagging statistique, OCR pur Rust | Recherche |
