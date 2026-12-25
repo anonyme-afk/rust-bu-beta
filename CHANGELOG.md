@@ -38,6 +38,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le
   stricte des séparateurs de milliers, profondeur de parseur limitée à 64,
   catalogue public `FUNCTIONS` de 105 fonctions (le décompte de 95 était faux).
 
+### Ajouté — portage d'écosystèmes (2026-12-25)
+
+- `pyhumanize` 0.1.0 : portage Rust de `humanize` (Python 4.17.0) —
+  `intcomma`, `intword`, `apnumber`, `ordinal`, `fractional`, `scientific`,
+  `clamp`, `metric`, `naturalsize` (décimal/binaire/GNU), `naturaltime`,
+  `naturalday`, `naturaldate`, `precisedelta`. 211 vecteurs de référence
+  générés avec le paquet Python original, 45 tests, benchmarks.
+
 ### Ajouté (durcissement et FFI)
 
 - 43 tests supplémentaires (204 au total) : propriétés, différentiels,

@@ -41,6 +41,7 @@ priorisation dans [`docs/INVENTORY.md`](docs/INVENTORY.md).
 | [`calendrica`](crates/calendrica) | Arithmétique multi-calendriers | Grégorien, julien, ISO semaine, hébreu, hégirien tabulaire, persan, copte, éthiopien, indien national, républicain français, jour julien |
 | [`feria-capi`](crates/feria-capi) | Interface C (FFI) de `feria` | En-tête `feria.h`, type opaque, codes de statut, `catch_unwind` |
 | [`formula-engine-capi`](crates/formula-engine-capi) | Interface C (FFI) de `formula-engine` | En-tête `formula_engine.h`, feuille, formules, erreurs Excel, `catch_unwind` |
+| [`pyhumanize`](crates/pyhumanize) | Portage du paquet Python `humanize` | 8 fonctions de nombres, tailles de fichiers (3 styles), temps relatif et durées ; 211 vecteurs de référence Python 4.17.0 |
 
 Chaque crate possède son propre README (installation, exemples, couverture,
 limites documentées), sa documentation API (`cargo doc`), ses tests et ses

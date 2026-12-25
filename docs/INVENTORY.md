@@ -112,11 +112,11 @@
 | `formula-engine` | 0.1.0 | Moteur de formules de tableur (105 fonctions, recalcul) | 86 | Vérifié, durci, `cargo package` + `publish --dry-run` OK |
 | `feria-capi` | 0.1.0 | Interface C (FFI) de `feria` | 5 + smoke C | Vérifié (clang, CI), `publish = false` |
 | `formula-engine-capi` | 0.1.0 | Interface C (FFI) de `formula-engine` | 5 + smoke C | Vérifié (clang, CI), `publish = false` |
+| `pyhumanize` | 0.1.0 | Portage Rust de `humanize` (Python 4.17.0) : nombres, tailles, durées lisibles | 45 (15 + 18 groupes + 12 doctests) | Vérifié, 211 vecteurs Python, `cargo package` + `publish --dry-run` OK |
 
-**Total : 204 tests réussis, clippy et rustfmt propres, doc `-D warnings`
+**Total : 249 tests réussis, clippy et rustfmt propres, doc `-D warnings`
 propre, `cargo audit` : 0 vulnérabilité, 2 exemples C compilés et exécutés,
-CI GitHub Actions 6/6 jobs verts (Ubuntu, Windows, macOS, no_std, FFI,
-RustSec).**
+CI GitHub Actions verte.**
 
 Détails, correctifs issus de l'audit indépendant et résultats de packaging :
 `docs/VERIFICATION.md`. Audit étendu (14 domaines supplémentaires) :
