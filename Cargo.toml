@@ -7,6 +7,7 @@ members = [
     "crates/feria-capi",
     "crates/formula-engine-capi",
     "crates/pyhumanize",
+    "crates/ftfy",
 ]
 
 [workspace.package]

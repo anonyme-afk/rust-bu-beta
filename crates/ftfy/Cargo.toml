@@ -1,0 +1,29 @@
+[package]
+name = "ftfy"
+version = "0.1.0"
+description = "Portage Rust de ftfy (Python) : répare les textes mal encodés (mojibake UTF-8 ↔ latin-1/CPI 1252), la typographie abîmée, les entités HTML et les espaces. Validé par 52 vecteurs de référence ftfy 6.3.1."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["mojibake", "text", "unicode", "encoding", "ftfy"]
+categories = ["text-processing", "encoding"]
+readme = "README.md"
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "std"] }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "ftfy_bench"
+harness = false
