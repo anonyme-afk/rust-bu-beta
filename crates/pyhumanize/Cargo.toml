@@ -1,0 +1,29 @@
+[package]
+name = "pyhumanize"
+version = "0.1.0"
+description = "Portage Rust du paquet Python humanize : intcomma, intword, apnumber, ordinal, fractional, scientific, clamp, metric, naturalsize, naturaltime, naturalday, naturaldate, precisedelta. Validé par 211 vecteurs de référence générés avec humanize 4.17.0."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["humanize", "formatting", "readable", "naturaltime", "filesize"]
+categories = ["value-formatting", "development-tools"]
+readme = "README.md"
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "std"] }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "pyhumanize_bench"
+harness = false
